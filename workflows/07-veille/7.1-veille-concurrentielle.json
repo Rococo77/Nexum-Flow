@@ -91,7 +91,7 @@
             },
             {
               "role": "user",
-              "content": "URL: {{ $('Scraper chaque site').item.json.url || 'inconnue' }}\nContenu (extrait):\n{{ ($input.item.json.data || '').substring(0, 5000) }}"
+              "content": "=URL: {{ $('Scraper chaque site').item.json.url || 'inconnue' }}\nContenu (extrait):\n{{ ($input.item.json.data || '').substring(0, 5000) }}"
             }
           ]
         },
@@ -154,7 +154,7 @@
             },
             {
               "role": "user",
-              "content": "Rapports concurrents:\n{{ JSON.stringify($json.rapports, null, 2) }}"
+              "content": "=Rapports concurrents:\n{{ JSON.stringify($json.rapports, null, 2) }}"
             }
           ]
         },
@@ -187,7 +187,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_VEILLE_CHANNEL_ID }}"
         },
-        "content": "🔍 **Rapport Veille Concurrentielle – {{ new Date().toLocaleDateString('fr-FR') }}**\n\n{{ $json.message.content }}",
+        "content": "=🔍 **Rapport Veille Concurrentielle – {{ new Date().toLocaleDateString('fr-FR') }}**\n\n{{ $json.message.content }}",
         "options": {}
       }
     },
@@ -202,9 +202,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Veille Concurrentielle – {{ new Date().toLocaleDateString('fr-FR') }}",
+        "subject": "=Veille Concurrentielle – {{ new Date().toLocaleDateString('fr-FR') }}",
         "emailType": "html",
-        "message": "<html><body><h2>Rapport Veille Concurrentielle</h2><p>{{ $json.message.content.replace(/\\n/g, '<br>') }}</p></body></html>",
+        "message": "=<html><body><h2>Rapport Veille Concurrentielle</h2><p>{{ $json.message.content.replace(/\\n/g, '<br>') }}</p></body></html>",
         "sendTo": "={{ $env.SMTP_USER }}"
       }
     },

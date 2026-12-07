@@ -111,7 +111,7 @@
             },
             {
               "role": "user",
-              "content": "Newsletters reçues ces 30 derniers jours ({{ $json.total }} emails) :\n{{ $json.liste.map(e => `- ${e.expediteur} (${e.nb} emails) : ${e.sujets.join(' | ')}`).join('\\n') }}"
+              "content": "=Newsletters reçues ces 30 derniers jours ({{ $json.total }} emails) :\n{{ $json.liste.map(e => `- ${e.expediteur} (${e.nb} emails) : ${e.sujets.join(' | ')}`).join('\\n') }}"
             }
           ]
         },
@@ -133,9 +133,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $env.EMAIL_PERSO }}",
-        "subject": "📬 Tri des newsletters – {{ $now.format(\"dd/MM/yyyy\") }}",
+        "subject": "=📬 Tri des newsletters – {{ $now.format(\"dd/MM/yyyy\") }}",
         "emailType": "html",
-        "message": "<html><body><h2>📬 Bilan mensuel des newsletters</h2>{{ $json.message.content }}</body></html>"
+        "message": "=<html><body><h2>📬 Bilan mensuel des newsletters</h2>{{ $json.message.content }}</body></html>"
       }
     }
   ],

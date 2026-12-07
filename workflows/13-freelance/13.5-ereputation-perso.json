@@ -138,7 +138,7 @@
             },
             {
               "role": "user",
-              "content": "Marque surveillée : {{ $env.MARQUE_PERSO }}\nMentions ({{ $json.nb }}) :\n{{ $json.lignes }}"
+              "content": "=Marque surveillée : {{ $env.MARQUE_PERSO }}\nMentions ({{ $json.nb }}) :\n{{ $json.lignes }}"
             }
           ]
         },
@@ -171,7 +171,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_VEILLE_CHANNEL_ID }}"
         },
-        "content": "🔎 **{{ $('Regrouper les nouveautés').item.json.nb }} nouvelle(s) mention(s) de {{ $env.MARQUE_PERSO }}**\n{{ $json.message.content }}",
+        "content": "=🔎 **{{ $('Regrouper les nouveautés').item.json.nb }} nouvelle(s) mention(s) de {{ $env.MARQUE_PERSO }}**\n{{ $json.message.content }}",
         "options": {}
       }
     }

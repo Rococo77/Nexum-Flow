@@ -226,7 +226,7 @@
             },
             {
               "role": "user",
-              "content": "Terminés ce mois-ci :\n{{ $json.termines }}\n\nEn cours / à découvrir :\n{{ $json.en_cours }}"
+              "content": "=Terminés ce mois-ci :\n{{ $json.termines }}\n\nEn cours / à découvrir :\n{{ $json.en_cours }}"
             }
           ]
         },
@@ -250,7 +250,7 @@
         "sendTo": "={{ $env.EMAIL_PERSO }}",
         "subject": "📚 Bilan lecture & watchlist du mois",
         "emailType": "html",
-        "message": "<html><body>{{ $json.message.content }}</body></html>"
+        "message": "=<html><body>{{ $json.message.content }}</body></html>"
       }
     }
   ],

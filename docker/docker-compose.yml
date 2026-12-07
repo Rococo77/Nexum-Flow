@@ -1,6 +1,7 @@
 # Variables utilisées par les workflows via $env.* — injectées dans n8n ET le worker.
 # docker-compose ne transmet PAS le .env aux conteneurs : chaque variable doit être listée ici.
 x-workflow-env: &workflow-env
+  N8N_HOST: ${N8N_HOST}   # liens de confirmation (3.3, 15.x) construits dans les workflows, y compris côté worker
   API_HOST: ${API_HOST}
   SMTP_USER: ${SMTP_USER}
   COMPANY_DOMAIN: ${COMPANY_DOMAIN}

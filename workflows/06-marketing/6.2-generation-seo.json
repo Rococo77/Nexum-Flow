@@ -30,7 +30,7 @@
         "operation": "executeQuery",
         "query": "SELECT c.nom, c.entreprise, c.secteur_activite FROM clients c WHERE c.id = $1",
         "options": {
-          "queryReplacement": "={{ [$json.client_id] }}"
+          "queryReplacement": "={{ [$json.body.client_id] }}"
         }
       }
     },
@@ -59,7 +59,7 @@
             },
             {
               "role": "user",
-              "content": "Génère un article SEO basé sur ce projet:\nType de prestation: {{ $('Webhook Projet terminé').item.json.type_prestation }}\nDescription: {{ $('Webhook Projet terminé').item.json.description }}\nTechnologies utilisées: {{ $('Webhook Projet terminé').item.json.technologies }}\nSecteur client: {{ $json[0]?.secteur_activite || 'Commerce' }}\nRésultats obtenus: {{ $('Webhook Projet terminé').item.json.resultats }}"
+              "content": "=Génère un article SEO basé sur ce projet:\nType de prestation: {{ $('Webhook Projet terminé').item.json.body.type_prestation }}\nDescription: {{ $('Webhook Projet terminé').item.json.body.description }}\nTechnologies utilisées: {{ $('Webhook Projet terminé').item.json.body.technologies }}\nSecteur client: {{ $json.secteur_activite || 'Commerce' }}\nRésultats obtenus: {{ $('Webhook Projet terminé').item.json.body.resultats }}"
             }
           ]
         },
@@ -80,7 +80,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const content = $input.item.json.message.content;\nlet article;\ntry {\n  const match = content.match(/\\{[\\s\\S]*\\}/);\n  article = JSON.parse(match[0]);\n} catch(e) {\n  article = {\n    titre: 'Nouveau projet web réalisé',\n    meta_description: 'Découvrez notre dernier projet de développement web.',\n    slug: 'projet-web-' + Date.now(),\n    mots_cles: ['développement web', 'automatisation'],\n    contenu: content,\n    extrait: content.substring(0, 300)\n  };\n}\nreturn {\n  ...article,\n  client_id: $('Webhook Projet terminé').item.json.client_id,\n  date_creation: new Date().toISOString()\n};"
+        "jsCode": "const content = $input.item.json.message.content;\nlet article;\ntry {\n  const match = content.match(/\\{[\\s\\S]*\\}/);\n  article = JSON.parse(match[0]);\n} catch(e) {\n  article = {\n    titre: 'Nouveau projet web réalisé',\n    meta_description: 'Découvrez notre dernier projet de développement web.',\n    slug: 'projet-web-' + Date.now(),\n    mots_cles: ['développement web', 'automatisation'],\n    contenu: content,\n    extrait: content.substring(0, 300)\n  };\n}\nreturn {\n  ...article,\n  client_id: $('Webhook Projet terminé').item.json.body.client_id,\n  date_creation: new Date().toISOString()\n};"
       }
     },
     {
@@ -189,7 +189,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_MARKETING_CHANNEL_ID }}"
         },
-        "content": "✍️ **Nouvel article SEO généré** – À valider avant publication\n**Titre :** {{ $('Parser article JSON').item.json.titre }}\n**Mots-clés :** {{ $('Parser article JSON').item.json.mots_cles.join(', ') }}\n**Statut :** Brouillon WordPress\n🔗 Revue dans WordPress avant publication",
+        "content": "=✍️ **Nouvel article SEO généré** – À valider avant publication\n**Titre :** {{ $('Parser article JSON').item.json.titre }}\n**Mots-clés :** {{ $('Parser article JSON').item.json.mots_cles.join(', ') }}\n**Statut :** Brouillon WordPress\n🔗 Revue dans WordPress avant publication",
         "options": {}
       }
     },

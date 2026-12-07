@@ -38,7 +38,7 @@
           "parameters": [
             {
               "name": "q",
-              "value": "n8n OR automation OR fastapi OR nextjs created:>{{ new Date(Date.now() - 7*24*60*60*1000).toISOString().split('T')[0] }}"
+              "value": "=n8n OR automation OR fastapi OR nextjs created:>{{ new Date(Date.now() - 7*24*60*60*1000).toISOString().split('T')[0] }}"
             },
             {
               "name": "sort",
@@ -94,7 +94,7 @@
             },
             {
               "name": "numericFilters",
-              "value": "created_at_i>{{ Math.floor((Date.now() - 7*24*60*60*1000) / 1000) }}"
+              "value": "=created_at_i>{{ Math.floor((Date.now() - 7*24*60*60*1000) / 1000) }}"
             },
             {
               "name": "hitsPerPage",
@@ -174,7 +174,7 @@
             },
             {
               "role": "user",
-              "content": "Sources de la semaine:\n{{ JSON.stringify($json, null, 2) }}"
+              "content": "=Sources de la semaine:\n{{ JSON.stringify($json, null, 2) }}"
             }
           ]
         },
@@ -236,9 +236,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Veille Technologique – {{ $json.date }}",
+        "subject": "=Veille Technologique – {{ $json.date }}",
         "emailType": "html",
-        "message": "<html><body><h2>Veille Technologique – {{ $json.date }}</h2><h3>Analyse IA</h3><p>{{ $json.analyse.replace(/\\n/g, '<br>') }}</p><h3>GitHub Trending</h3><ul>{{ $json.sources.github.map(r => `<li><a href='${r.url}'>${r.titre}</a> – ${r.stars}⭐</li>`).join('') }}</ul><h3>Hacker News</h3><ul>{{ $json.sources.hackernews.map(h => `<li><a href='${h.url}'>${h.titre}</a></li>`).join('') }}</ul><h3>Dev.to</h3><ul>{{ ($json.sources.devto || []).map(a => `<li><a href='${a.url}'>${a.titre}</a></li>`).join('') }}</ul></body></html>",
+        "message": "=<html><body><h2>Veille Technologique – {{ $json.date }}</h2><h3>Analyse IA</h3><p>{{ $json.analyse.replace(/\\n/g, '<br>') }}</p><h3>GitHub Trending</h3><ul>{{ $json.sources.github.map(r => `<li><a href='${r.url}'>${r.titre}</a> – ${r.stars}⭐</li>`).join('') }}</ul><h3>Hacker News</h3><ul>{{ $json.sources.hackernews.map(h => `<li><a href='${h.url}'>${h.titre}</a></li>`).join('') }}</ul><h3>Dev.to</h3><ul>{{ ($json.sources.devto || []).map(a => `<li><a href='${a.url}'>${a.titre}</a></li>`).join('') }}</ul></body></html>",
         "sendTo": "={{ $env.SMTP_USER }}"
       }
     },

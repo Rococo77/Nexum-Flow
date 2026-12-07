@@ -83,9 +83,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $('Valider la réservation').item.json.email }}",
-        "subject": "✅ Réservation confirmée le {{ $('Valider la réservation').item.json.date }} à {{ $('Valider la réservation').item.json.heure }}",
+        "subject": "=✅ Réservation confirmée le {{ $('Valider la réservation').item.json.date }} à {{ $('Valider la réservation').item.json.heure }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $(\"Valider la réservation\").item.json.nom }},</p><p>Votre table pour <strong>{{ $(\"Valider la réservation\").item.json.couverts }} personne(s)</strong> est confirmée le <strong>{{ $(\"Valider la réservation\").item.json.date }} à {{ $(\"Valider la réservation\").item.json.heure }}</strong>.</p><p>Un empêchement ? Répondez simplement à cet email.</p><p>À bientôt !</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $(\"Valider la réservation\").item.json.nom }},</p><p>Votre table pour <strong>{{ $(\"Valider la réservation\").item.json.couverts }} personne(s)</strong> est confirmée le <strong>{{ $(\"Valider la réservation\").item.json.date }} à {{ $(\"Valider la réservation\").item.json.heure }}</strong>.</p><p>Un empêchement ? Répondez simplement à cet email.</p><p>À bientôt !</p></body></html>"
       }
     },
     {
@@ -181,7 +181,7 @@
         "sendTo": "={{ $('Valider la réservation').item.json.email }}",
         "subject": "🍽️ On vous attend demain !",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $(\"Valider la réservation\").item.json.nom }},</p><p>Petit rappel : votre table pour {{ $(\"Valider la réservation\").item.json.couverts }} est réservée <strong>demain à {{ $(\"Valider la réservation\").item.json.heure }}</strong>.</p><p>Un empêchement ? Répondez à cet email pour annuler ou déplacer.</p><p>À demain !</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $(\"Valider la réservation\").item.json.nom }},</p><p>Petit rappel : votre table pour {{ $(\"Valider la réservation\").item.json.couverts }} est réservée <strong>demain à {{ $(\"Valider la réservation\").item.json.heure }}</strong>.</p><p>Un empêchement ? Répondez à cet email pour annuler ou déplacer.</p><p>À demain !</p></body></html>"
       }
     }
   ],

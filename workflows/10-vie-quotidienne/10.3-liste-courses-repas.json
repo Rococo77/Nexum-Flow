@@ -124,7 +124,7 @@
         "operation": "send",
         "subject": "=🛒 Liste de courses + plan repas semaine du {{ new Date().toLocaleDateString('fr-FR') }}",
         "emailType": "html",
-        "message": "<html><body><h2>Plan repas de la semaine</h2><table border='1' cellpadding='6'><tr><th>Jour</th><th>Déjeuner</th><th>Dîner</th></tr>={{ $json.plan_html }}</table><br><h2>Liste de courses par rayon</h2>={{ $json.liste_html }}</body></html>",
+        "message": "=<html><body><h2>Plan repas de la semaine</h2><table border='1' cellpadding='6'><tr><th>Jour</th><th>Déjeuner</th><th>Dîner</th></tr>={{ $json.plan_html }}</table><br><h2>Liste de courses par rayon</h2>={{ $json.liste_html }}</body></html>",
         "sendTo": "={{ $env.EMAIL_PERSO }}"
       }
     },

@@ -40,7 +40,8 @@
         "options": {
           "queryReplacement": "={{ [$json.id] }}"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "a1b2c3d4-0012-0012-0012-000000000003",
@@ -53,14 +54,20 @@
       ],
       "parameters": {
         "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
           "conditions": [
             {
-              "id": "cond-1",
-              "leftValue": "={{ $json.length }}",
-              "rightValue": 0,
+              "id": "cond-nouveau",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
               "operator": {
-                "type": "number",
-                "operation": "equals"
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
               }
             }
           ],
@@ -79,7 +86,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const email = $input.item.json;\n// Tronquer pour éviter les attaques par dépassement de contexte et prompt injection\nconst MAX_LEN = 3000;\nconst sanitize = (s) => (s || '').replace(/ignore (all |previous |above )/gi, '[filtré] ').substring(0, MAX_LEN);\nreturn {\n  id: email.id,\n  from: (email.From || email.from || '').substring(0, 200),\n  subject: sanitize(email.Subject || email.subject).substring(0, 200),\n  body: sanitize(email.text || email.snippet || ''),\n  has_attachments: Array.isArray(email.attachments) && email.attachments.length > 0\n};"
+        "jsCode": "const email = $('Gmail Trigger – Nouveaux emails').item.json;\n// Tronquer pour éviter les attaques par dépassement de contexte et prompt injection\nconst MAX_LEN = 3000;\nconst sanitize = (s) => (s || '').replace(/ignore (all |previous |above )/gi, '[filtré] ').substring(0, MAX_LEN);\nreturn {\n  id: email.id,\n  from: (email.From || email.from || '').substring(0, 200),\n  subject: sanitize(email.Subject || email.subject).substring(0, 200),\n  body: sanitize(email.text || email.snippet || ''),\n  has_attachments: Array.isArray(email.attachments) && email.attachments.length > 0\n};"
       }
     },
     {
@@ -107,7 +114,7 @@
             },
             {
               "role": "user",
-              "content": "Expéditeur: {{ $('Sanitiser contenu email').item.json.from }}\nSujet: {{ $('Sanitiser contenu email').item.json.subject }}\nContenu: {{ $('Sanitiser contenu email').item.json.body }}"
+              "content": "=Expéditeur: {{ $('Sanitiser contenu email').item.json.from }}\nSujet: {{ $('Sanitiser contenu email').item.json.subject }}\nContenu: {{ $('Sanitiser contenu email').item.json.body }}"
             }
           ]
         },
@@ -170,7 +177,7 @@
         "operation": "reply",
         "messageId": "={{ $json.email_id }}",
         "emailType": "html",
-        "message": "<html><body><p>{{ $json.reponse_automatique }}</p><p>--<br>Nexum Flow – Assistant automatique</p></body></html>"
+        "message": "=<html><body><p>{{ $json.reponse_automatique }}</p><p>--<br>Nexum Flow – Assistant automatique</p></body></html>"
       }
     },
     {
@@ -261,7 +268,7 @@
           "mode": "id",
           "value": "={{ $json.priorite === 'haute' ? $env.DISCORD_URGENT_CHANNEL_ID : $env.DISCORD_SAV_CHANNEL_ID }}"
         },
-        "content": "{{ $json.priorite === 'haute' ? '🚨 EMAIL URGENT' : '📧 Nouvel email' }} – {{ $json.classification.toUpperCase() }}\n**De :** {{ $json.expediteur }}\n**Sujet :** {{ $json.sujet }}\n**Résumé :** {{ $json.resume }}\n**Action :** {{ $json.action_recommandee }}",
+        "content": "={{ $json.priorite === 'haute' ? '🚨 EMAIL URGENT' : '📧 Nouvel email' }} – {{ $json.classification.toUpperCase() }}\n**De :** {{ $json.expediteur }}\n**Sujet :** {{ $json.sujet }}\n**Résumé :** {{ $json.resume }}\n**Action :** {{ $json.action_recommandee }}",
         "options": {}
       }
     },
@@ -290,12 +297,12 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "message_id": "={{ $json.message_id }}",
+            "message_id": "={{ $json.email_id }}",
             "expediteur": "={{ $json.expediteur }}",
             "sujet": "={{ $json.sujet }}",
             "classification": "={{ $json.classification }}",
             "priorite": "={{ $json.priorite }}",
-            "action_effectuee": "={{ $json.action_effectuee }}"
+            "action_effectuee": "={{ $json.action_recommandee }}"
           },
           "matchingColumns": [],
           "schema": [],

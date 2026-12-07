@@ -88,9 +88,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Rappel règlement – Facture n°{{ $json.numero }}",
+        "subject": "=Rappel règlement – Facture n°{{ $json.numero }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Sauf erreur de notre part, la facture n°<strong>{{ $json.numero }}</strong> d'un montant de <strong>{{ $json.montant_ttc }}€ TTC</strong> est arrivée à échéance le {{ new Date($json.date_echeance).toLocaleDateString('fr-FR') }}.</p><p>Pourriez-vous procéder au règlement ? En cas de difficulté, n'hésitez pas à nous contacter.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Sauf erreur de notre part, la facture n°<strong>{{ $json.numero }}</strong> d'un montant de <strong>{{ $json.montant_ttc }}€ TTC</strong> est arrivée à échéance le {{ new Date($json.date_echeance).toLocaleDateString('fr-FR') }}.</p><p>Pourriez-vous procéder au règlement ? En cas de difficulté, n'hésitez pas à nous contacter.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },
@@ -105,9 +105,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "URGENT – Facture n°{{ $json.numero }} en attente de règlement",
+        "subject": "=URGENT – Facture n°{{ $json.numero }} en attente de règlement",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Malgré notre premier rappel, la facture n°<strong>{{ $json.numero }}</strong> ({{ $json.montant_ttc }}€ TTC) reste impayée à ce jour.</p><p>Nous vous demandons de bien vouloir procéder au règlement dans les <strong>48 heures</strong>. Sans retour de votre part, nous serons contraints de transmettre ce dossier à notre service contentieux.</p><p>Pour régler en ligne : <a href=\"https://{{ $env.N8N_HOST }}/paiement/{{ $json.id }}\">Cliquer ici</a></p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Malgré notre premier rappel, la facture n°<strong>{{ $json.numero }}</strong> ({{ $json.montant_ttc }}€ TTC) reste impayée à ce jour.</p><p>Nous vous demandons de bien vouloir procéder au règlement dans les <strong>48 heures</strong>. Sans retour de votre part, nous serons contraints de transmettre ce dossier à notre service contentieux.</p><p>Pour régler en ligne : <a href=\"https://{{ $env.N8N_HOST }}/paiement/{{ $json.id }}\">Cliquer ici</a></p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },
@@ -134,7 +134,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_ADMIN_CHANNEL_ID }}"
         },
-        "content": "🚨 **IMPAYÉ CRITIQUE** – Intervention manuelle requise\n**Client :** {{ $json.prenom }} {{ $json.nom }} ({{ $json.entreprise }})\n**Facture :** n°{{ $json.numero }} – {{ $json.montant_ttc }}€ TTC\n**Échéance :** {{ new Date($json.date_echeance).toLocaleDateString('fr-FR') }}\n**Retard :** {{ Math.floor((Date.now() - new Date($json.date_echeance).getTime()) / (1000*60*60*24)) }} jours\n⚠️ Considérer mise en demeure formelle ou huissier",
+        "content": "=🚨 **IMPAYÉ CRITIQUE** – Intervention manuelle requise\n**Client :** {{ $json.prenom }} {{ $json.nom }} ({{ $json.entreprise }})\n**Facture :** n°{{ $json.numero }} – {{ $json.montant_ttc }}€ TTC\n**Échéance :** {{ new Date($json.date_echeance).toLocaleDateString('fr-FR') }}\n**Retard :** {{ Math.floor((Date.now() - new Date($json.date_echeance).getTime()) / (1000*60*60*24)) }} jours\n⚠️ Considérer mise en demeure formelle ou huissier",
         "options": {}
       }
     },

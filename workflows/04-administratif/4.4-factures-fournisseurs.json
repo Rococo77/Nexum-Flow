@@ -122,7 +122,7 @@
             },
             {
               "role": "user",
-              "content": "Texte OCR de la facture :\n{{ $json.texte }}"
+              "content": "=Texte OCR de la facture :\n{{ $json.texte }}"
             }
           ]
         },
@@ -213,7 +213,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_ADMIN_CHANNEL_ID }}"
         },
-        "content": "🧾 **Nouvelle facture fournisseur**\n**Fournisseur :** {{ $('Parser extraction').item.json.fournisseur }}\n**N° :** {{ $('Parser extraction').item.json.numero_facture || '–' }}\n**Montant TTC :** {{ $('Parser extraction').item.json.montant_ttc ?? '–' }} {{ $('Parser extraction').item.json.devise }}\n**Échéance :** {{ $('Parser extraction').item.json.date_echeance || 'non détectée' }}\n**Catégorie :** {{ $('Parser extraction').item.json.categorie }}",
+        "content": "=🧾 **Nouvelle facture fournisseur**\n**Fournisseur :** {{ $('Parser extraction').item.json.fournisseur }}\n**N° :** {{ $('Parser extraction').item.json.numero_facture || '–' }}\n**Montant TTC :** {{ $('Parser extraction').item.json.montant_ttc ?? '–' }} {{ $('Parser extraction').item.json.devise }}\n**Échéance :** {{ $('Parser extraction').item.json.date_echeance || 'non détectée' }}\n**Catégorie :** {{ $('Parser extraction').item.json.categorie }}",
         "options": {}
       }
     },

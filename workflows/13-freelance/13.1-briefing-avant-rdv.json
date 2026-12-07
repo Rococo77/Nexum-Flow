@@ -149,7 +149,7 @@
             },
             {
               "role": "user",
-              "content": "RDV : {{ $('Extraire les participants').item.json.titre }} à {{ $('Extraire les participants').item.json.debut }}\nClient : {{ $json.prenom }} {{ $json.nom }} ({{ $json.entreprise }})\nDevis en attente de réponse : {{ $json.devis_en_cours }}\nImpayés : {{ $json.impayes }} €\nRisque churn (0-100) : {{ $json.score_churn ?? 'non calculé' }}\nEmails échangés sur 30 j : {{ $json.emails_recents }}"
+              "content": "=RDV : {{ $('Extraire les participants').item.json.titre }} à {{ $('Extraire les participants').item.json.debut }}\nClient : {{ $json.prenom }} {{ $json.nom }} ({{ $json.entreprise }})\nDevis en attente de réponse : {{ $json.devis_en_cours }}\nImpayés : {{ $json.impayes }} €\nRisque churn (0-100) : {{ $json.score_churn ?? 'non calculé' }}\nEmails échangés sur 30 j : {{ $json.emails_recents }}"
             }
           ]
         },
@@ -182,7 +182,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_DIRECTION_CHANNEL_ID }}"
         },
-        "content": "📋 **Briefing RDV** – {{ $('Extraire les participants').item.json.titre }}\n{{ $json.message.content }}",
+        "content": "=📋 **Briefing RDV** – {{ $('Extraire les participants').item.json.titre }}\n{{ $json.message.content }}",
         "options": {}
       }
     },

@@ -28,7 +28,7 @@
       ],
       "parameters": {
         "mode": "expression",
-        "output": "={{ [\"contrat\", \"compte-rendu\", \"courrier\"].includes($json.type_document) ? [\"contrat\", \"compte-rendu\", \"courrier\"].indexOf($json.type_document) : 2 }}",
+        "output": "={{ [\"contrat\", \"compte-rendu\", \"courrier\"].includes($json.body.type_document) ? [\"contrat\", \"compte-rendu\", \"courrier\"].indexOf($json.body.type_document) : 2 }}",
         "numberOutputs": 3
       }
     },
@@ -126,7 +126,7 @@
             },
             {
               "role": "user",
-              "content": "Génère ce document:\nType: {{ $('Webhook Génération Document').item.json.type_document }}\nContexte: {{ $('Webhook Génération Document').item.json.contexte }}\nClient: {{ $('Webhook Génération Document').item.json.client_nom }}\nInformations supplémentaires: {{ JSON.stringify($('Webhook Génération Document').item.json.details || {}) }}"
+              "content": "=Génère ce document:\nType: {{ $('Webhook Génération Document').item.json.body.type_document }}\nContexte: {{ $('Webhook Génération Document').item.json.body.contexte }}\nClient: {{ $('Webhook Génération Document').item.json.body.client_nom }}\nInformations supplémentaires: {{ JSON.stringify($('Webhook Génération Document').item.json.body.details || {}) }}"
             }
           ]
         },
@@ -157,7 +157,7 @@
             },
             {
               "name": "titre",
-              "value": "={{ $('Webhook Génération Document').item.json.type_document }}"
+              "value": "={{ $('Webhook Génération Document').item.json.body.type_document }}"
             }
           ]
         },
@@ -187,7 +187,7 @@
           "parameters": [
             {
               "name": "chemin",
-              "value": "Clients/{{ $('Webhook Génération Document').item.json.client_nom }}/Documents/{{ $('Webhook Génération Document').item.json.type_document }}_{{ new Date().toISOString().split('T')[0] }}.pdf"
+              "value": "=Clients/{{ $('Webhook Génération Document').item.json.body.client_nom }}/Documents/{{ $('Webhook Génération Document').item.json.body.type_document }}_{{ new Date().toISOString().split('T')[0] }}.pdf"
             }
           ]
         }

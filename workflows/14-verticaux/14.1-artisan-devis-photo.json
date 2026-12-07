@@ -56,7 +56,7 @@
             },
             {
               "role": "user",
-              "content": "Description du chantier :\n{{ $json.description }}\nVille : {{ $json.ville }}\nPhotos fournies : {{ $json.photos.length }}"
+              "content": "=Description du chantier :\n{{ $json.description }}\nVille : {{ $json.ville }}\nPhotos fournies : {{ $json.photos.length }}"
             }
           ]
         },
@@ -143,7 +143,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_COMMERCIAL_CHANNEL_ID }}"
         },
-        "content": "🏗️ **Nouvelle demande de chantier** ({{ $('Parser la qualification').item.json.type_travaux }}, urgence {{ $('Parser la qualification').item.json.urgence }})\n**Contact :** {{ $('Parser la qualification').item.json.prenom }} {{ $('Parser la qualification').item.json.nom }} – {{ $('Parser la qualification').item.json.telephone }}\n**Estimation IA :** {{ $('Parser la qualification').item.json.fourchette_basse ?? '?' }} – {{ $('Parser la qualification').item.json.fourchette_haute ?? '?' }} € (~{{ $('Parser la qualification').item.json.duree_estimee_jours ?? '?' }} j)\n**À demander :** {{ ($('Parser la qualification').item.json.questions_a_poser || []).join(' | ') }}\n**Photos :** {{ ($('Parser la qualification').item.json.photos || []).join(' ') || 'aucune' }}",
+        "content": "=🏗️ **Nouvelle demande de chantier** ({{ $('Parser la qualification').item.json.type_travaux }}, urgence {{ $('Parser la qualification').item.json.urgence }})\n**Contact :** {{ $('Parser la qualification').item.json.prenom }} {{ $('Parser la qualification').item.json.nom }} – {{ $('Parser la qualification').item.json.telephone }}\n**Estimation IA :** {{ $('Parser la qualification').item.json.fourchette_basse ?? '?' }} – {{ $('Parser la qualification').item.json.fourchette_haute ?? '?' }} € (~{{ $('Parser la qualification').item.json.duree_estimee_jours ?? '?' }} j)\n**À demander :** {{ ($('Parser la qualification').item.json.questions_a_poser || []).join(' | ') }}\n**Photos :** {{ ($('Parser la qualification').item.json.photos || []).join(' ') || 'aucune' }}",
         "options": {}
       }
     },
@@ -161,7 +161,7 @@
         "sendTo": "={{ $('Parser la qualification').item.json.email }}",
         "subject": "Votre demande de devis a bien été reçue",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $(\"Parser la qualification\").item.json.prenom }},</p><p>Nous avons bien reçu votre demande de devis et vos photos. Un membre de notre équipe vous recontacte sous 24h ouvrées pour préciser votre projet.</p><p>À très vite,<br>L'équipe</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $(\"Parser la qualification\").item.json.prenom }},</p><p>Nous avons bien reçu votre demande de devis et vos photos. Un membre de notre équipe vous recontacte sous 24h ouvrées pour préciser votre projet.</p><p>À très vite,<br>L'équipe</p></body></html>"
       }
     },
     {

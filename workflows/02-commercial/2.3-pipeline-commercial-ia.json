@@ -32,7 +32,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT l.*, d.montant_ttc as devis_montant, d.statut as devis_statut\nFROM leads l\nLEFT JOIN devis d ON d.client_id = (SELECT id FROM clients WHERE leads.id = l.id LIMIT 1)\nWHERE l.statut NOT IN ('perdu', 'signe')\nORDER BY l.score DESC NULLS LAST\nLIMIT 100",
+        "query": "SELECT l.*, d.montant_ttc AS devis_montant, d.statut AS devis_statut\nFROM leads l\nLEFT JOIN LATERAL (\n  SELECT dv.montant_ttc, dv.statut\n  FROM devis dv\n  JOIN clients c ON c.id = dv.client_id\n  WHERE c.lead_id = l.id\n  ORDER BY dv.created_at DESC\n  LIMIT 1\n) d ON TRUE\nWHERE l.statut NOT IN ('perdu', 'signe')\nORDER BY l.score DESC NULLS LAST\nLIMIT 100",
         "options": {}
       }
     },
@@ -61,7 +61,7 @@
             },
             {
               "role": "user",
-              "content": "Pipeline actuel ({{ $json.length }} prospects):\n{{ JSON.stringify($json) }}"
+              "content": "=Pipeline actuel ({{ $json.length }} prospects):\n{{ JSON.stringify($json) }}"
             }
           ]
         },
@@ -108,7 +108,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_COMMERCIAL_CHANNEL_ID }}"
         },
-        "content": "📊 **Rapport pipeline commercial – Semaine {{ new Date().toLocaleDateString('fr-FR') }}**\n\n💰 CA potentiel total : **{{ $json.ca_potentiel }}€**\n\n🏆 **TOP 5 priorités :**\n{{ $json.top5.map((p, i) => `${i+1}. ${p.nom} – ${p.raison}`).join('\\n') }}\n\n⚠️ **Prospects à risque :**\n{{ $json.prospects_risque.map(p => `- ${p.nom}: ${p.risque}`).join('\\n') }}\n\n🎯 **Recommandations :**\n{{ $json.recommandations.map(r => `• ${r}`).join('\\n') }}",
+        "content": "=📊 **Rapport pipeline commercial – Semaine {{ new Date().toLocaleDateString('fr-FR') }}**\n\n💰 CA potentiel total : **{{ $json.ca_potentiel }}€**\n\n🏆 **TOP 5 priorités :**\n{{ $json.top5.map((p, i) => `${i+1}. ${p.nom} – ${p.raison}`).join('\\n') }}\n\n⚠️ **Prospects à risque :**\n{{ $json.prospects_risque.map(p => `- ${p.nom}: ${p.risque}`).join('\\n') }}\n\n🎯 **Recommandations :**\n{{ $json.recommandations.map(r => `• ${r}`).join('\\n') }}",
         "options": {}
       }
     },
@@ -123,9 +123,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Rapport Pipeline Commercial – Semaine du {{ new Date().toLocaleDateString('fr-FR') }}",
+        "subject": "=Rapport Pipeline Commercial – Semaine du {{ new Date().toLocaleDateString('fr-FR') }}",
         "emailType": "html",
-        "message": "<html><body><h2>Pipeline Commercial</h2><p><strong>CA potentiel :</strong> {{ $json.ca_potentiel }}€</p><h3>Résumé</h3><p>{{ $json.resume_pipeline }}</p><h3>TOP 5 priorités</h3><ul>{{ $json.top5.map(p => `<li>${p.nom} – ${p.raison}</li>`).join('') }}</ul><h3>Recommandations</h3><ul>{{ $json.recommandations.map(r => `<li>${r}</li>`).join('') }}</ul></body></html>",
+        "message": "=<html><body><h2>Pipeline Commercial</h2><p><strong>CA potentiel :</strong> {{ $json.ca_potentiel }}€</p><h3>Résumé</h3><p>{{ $json.resume_pipeline }}</p><h3>TOP 5 priorités</h3><ul>{{ $json.top5.map(p => `<li>${p.nom} – ${p.raison}</li>`).join('') }}</ul><h3>Recommandations</h3><ul>{{ $json.recommandations.map(r => `<li>${r}</li>`).join('') }}</ul></body></html>",
         "sendTo": "={{ $env.SMTP_USER }}"
       }
     }

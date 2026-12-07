@@ -112,7 +112,7 @@
             },
             {
               "role": "user",
-              "content": "Email de candidature:\nDe: {{ $('Gmail Trigger – CV reçus').item.json.from?.text }}\nSujet: {{ $('Gmail Trigger – CV reçus').item.json.subject }}\nMessage: {{ ($('Gmail Trigger – CV reçus').item.json.text || '').substring(0, 1000) }}\n\nContenu CV:\n{{ $json.text || 'CV non extractible – évaluer sur le message uniquement' }}"
+              "content": "=Email de candidature:\nDe: {{ $('Gmail Trigger – CV reçus').item.json.from?.text }}\nSujet: {{ $('Gmail Trigger – CV reçus').item.json.subject }}\nMessage: {{ ($('Gmail Trigger – CV reçus').item.json.text || '').substring(0, 1000) }}\n\nContenu CV:\n{{ $json.text || 'CV non extractible – évaluer sur le message uniquement' }}"
             }
           ]
         },
@@ -174,7 +174,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_RH_CHANNEL_ID }}"
         },
-        "content": "✅ **CANDIDATURE À RETENIR** – Score {{ $json.score_adequation }}/100\n**Candidat :** {{ $json.prenom_nom }}\n**Poste :** {{ $json.poste_vise }}\n**Niveau :** {{ $json.niveau_global }} ({{ $json.experience_annees }} ans)\n**Compétences clés :** {{ $json.competences_techniques.slice(0, 5).join(', ') }}\n**n8n :** {{ $json.competences_n8n ? 'Oui ✅' : 'Non' }} | **IA :** {{ $json.competences_ia ? 'Oui ✅' : 'Non' }}\n📧 {{ $json.email_original }}\n**Raison :** {{ $json.raison_decision }}",
+        "content": "=✅ **CANDIDATURE À RETENIR** – Score {{ $json.score_adequation }}/100\n**Candidat :** {{ $json.prenom_nom }}\n**Poste :** {{ $json.poste_vise }}\n**Niveau :** {{ $json.niveau_global }} ({{ $json.experience_annees }} ans)\n**Compétences clés :** {{ $json.competences_techniques.slice(0, 5).join(', ') }}\n**n8n :** {{ $json.competences_n8n ? 'Oui ✅' : 'Non' }} | **IA :** {{ $json.competences_ia ? 'Oui ✅' : 'Non' }}\n📧 {{ $json.email_original }}\n**Raison :** {{ $json.raison_decision }}",
         "options": {}
       }
     },
@@ -191,7 +191,7 @@
         "operation": "reply",
         "messageId": "={{ $('Gmail Trigger – CV reçus').item.json.id }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom_nom }},</p><p>Merci pour votre candidature. Votre profil retient notre attention et nous souhaitons vous rencontrer.</p><p>Un membre de notre équipe vous contactera dans les prochains jours pour convenir d'un entretien.</p><p>Cordialement,<br>L'équipe RH Nexum Flow</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $json.prenom_nom }},</p><p>Merci pour votre candidature. Votre profil retient notre attention et nous souhaitons vous rencontrer.</p><p>Un membre de notre équipe vous contactera dans les prochains jours pour convenir d'un entretien.</p><p>Cordialement,<br>L'équipe RH Nexum Flow</p></body></html>"
       }
     },
     {
@@ -207,7 +207,7 @@
         "operation": "reply",
         "messageId": "={{ $('Gmail Trigger – CV reçus').item.json.id }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom_nom }},</p><p>Nous vous remercions de l'intérêt que vous portez à notre entreprise et du temps consacré à votre candidature.</p><p>Après étude de votre dossier, nous sommes au regret de vous informer que votre profil ne correspond pas aux critères recherchés pour ce poste.</p><p>Nous conservons votre CV et reviendrons vers vous si une opportunité correspondant à votre profil se présente.</p><p>Cordialement,<br>L'équipe RH Nexum Flow</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $json.prenom_nom }},</p><p>Nous vous remercions de l'intérêt que vous portez à notre entreprise et du temps consacré à votre candidature.</p><p>Après étude de votre dossier, nous sommes au regret de vous informer que votre profil ne correspond pas aux critères recherchés pour ce poste.</p><p>Nous conservons votre CV et reviendrons vers vous si une opportunité correspondant à votre profil se présente.</p><p>Cordialement,<br>L'équipe RH Nexum Flow</p></body></html>"
       }
     }
   ],

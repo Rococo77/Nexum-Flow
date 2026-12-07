@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS leads (
     score INTEGER DEFAULT 0,
     statut VARCHAR(50) DEFAULT 'nouveau',
     commercial_assigne VARCHAR(255),
+    action_recommandee TEXT,
     crm_id VARCHAR(255),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -34,6 +35,7 @@ CREATE TABLE IF NOT EXISTS clients (
     email VARCHAR(255),
     telephone VARCHAR(50),
     entreprise VARCHAR(255),
+    secteur_activite VARCHAR(255),
     siret VARCHAR(20),
     adresse TEXT,
     dossier_path VARCHAR(500),
@@ -152,9 +154,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trigger_leads_updated_at ON leads;
 CREATE TRIGGER trigger_leads_updated_at BEFORE UPDATE ON leads FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+DROP TRIGGER IF EXISTS trigger_clients_updated_at ON clients;
 CREATE TRIGGER trigger_clients_updated_at BEFORE UPDATE ON clients FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+DROP TRIGGER IF EXISTS trigger_devis_updated_at ON devis;
 CREATE TRIGGER trigger_devis_updated_at BEFORE UPDATE ON devis FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+DROP TRIGGER IF EXISTS trigger_factures_updated_at ON factures;
 CREATE TRIGGER trigger_factures_updated_at BEFORE UPDATE ON factures FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ============================================================
@@ -249,7 +255,9 @@ CREATE INDEX IF NOT EXISTS idx_etudiants_statut ON etudiants(statut);
 CREATE INDEX IF NOT EXISTS idx_absences_etudiant ON absences(etudiant_id);
 CREATE INDEX IF NOT EXISTS idx_absences_date ON absences(date);
 
+DROP TRIGGER IF EXISTS trigger_candidatures_updated_at ON candidatures;
 CREATE TRIGGER trigger_candidatures_updated_at BEFORE UPDATE ON candidatures FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+DROP TRIGGER IF EXISTS trigger_etudiants_updated_at ON etudiants;
 CREATE TRIGGER trigger_etudiants_updated_at BEFORE UPDATE ON etudiants FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ============================================================
@@ -429,7 +437,9 @@ CREATE INDEX IF NOT EXISTS idx_projets_statut ON projets(statut);
 CREATE INDEX IF NOT EXISTS idx_churn_client ON churn_scores(client_id);
 CREATE INDEX IF NOT EXISTS idx_veille_pertinence ON veille_marches(pertinence);
 
+DROP TRIGGER IF EXISTS trigger_projets_updated_at ON projets;
 CREATE TRIGGER trigger_projets_updated_at BEFORE UPDATE ON projets FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+DROP TRIGGER IF EXISTS trigger_taches_updated_at ON taches;
 CREATE TRIGGER trigger_taches_updated_at BEFORE UPDATE ON taches FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- Module 12 – Opérations : journal des erreurs de workflows (12.1)
@@ -617,4 +627,13 @@ CREATE INDEX IF NOT EXISTS idx_reservations_date ON reservations_resto(date);
 CREATE INDEX IF NOT EXISTS idx_visites_immo_relance ON visites_immo(statut, relance_envoyee);
 CREATE INDEX IF NOT EXISTS idx_membres_fin_adhesion ON membres_asso(date_fin_adhesion);
 
+DROP TRIGGER IF EXISTS trigger_watchlist_updated_at ON watchlist_perso;
 CREATE TRIGGER trigger_watchlist_updated_at BEFORE UPDATE ON watchlist_perso FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ============================================================
+-- Migrations (bases déjà initialisées) — ce fichier est rejouable :
+--   docker exec -i nexum-postgres psql -U $POSTGRES_USER -d $POSTGRES_DB < docker/postgres/init.sql
+-- ============================================================
+ALTER TABLE leads   ADD COLUMN IF NOT EXISTS action_recommandee TEXT;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS prenom VARCHAR(255);
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS secteur_activite VARCHAR(255);

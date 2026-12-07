@@ -69,7 +69,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const item = $input.item.json;\nconst source = $prevNode.name.includes('Gmail') ? 'email'\n  : $prevNode.name.includes('WhatsApp') ? 'whatsapp'\n  : 'formulaire';\n\nreturn {\n  source,\n  nom: item.nom || item.last_name || item.name?.split(' ')[1] || '',\n  prenom: item.prenom || item.first_name || item.name?.split(' ')[0] || '',\n  email: item.email || item.From || item.from || '',\n  telephone: item.telephone || item.phone || '',\n  entreprise: item.entreprise || item.company || '',\n  message: item.message || item.body || item.text || item.snippet || '',\n  date_reception: new Date().toISOString()\n};"
+        "jsCode": "const raw = $input.item.json;\n// Webhook : les données sont sous `body` ; Gmail Trigger : champs à la racine\nconst item = raw.body && typeof raw.body === 'object' ? raw.body : raw;\nconst prev = $prevNode.name;\nconst source = prev.includes('Gmail') ? 'email' : prev.includes('WhatsApp') ? 'whatsapp' : 'formulaire';\nconst from = String(item.From || item.from || '');\nconst m = from.match(/^\\s*\"?([^\"<]*?)\"?\\s*<([^>]+)>\\s*$/);\nconst fromName = m ? m[1].trim() : '';\nconst fromEmail = m ? m[2].trim() : from.trim();\nconst nameParts = String(item.name || fromName).trim().split(' ').filter(Boolean);\nreturn {\n  source,\n  nom: item.nom || item.last_name || nameParts.slice(1).join(' ') || '',\n  prenom: item.prenom || item.first_name || nameParts[0] || '',\n  email: item.email || fromEmail || '',\n  telephone: item.telephone || item.phone || '',\n  entreprise: item.entreprise || item.company || '',\n  message: item.message || item.body || item.text || item.snippet || item.Subject || '',\n  date_reception: new Date().toISOString()\n};"
       }
     },
     {
@@ -135,7 +135,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_LEADS_CHANNEL_ID }}"
         },
-        "content": "🎯 **Nouveau lead** depuis {{ $json.source }}\n**Nom :** {{ $json.prenom }} {{ $json.nom }}\n**Email :** {{ $json.email }}\n**Téléphone :** {{ $json.telephone }}\n**Entreprise :** {{ $json.entreprise }}\n**Message :** {{ $json.message }}",
+        "content": "=🎯 **Nouveau lead** depuis {{ $json.source }}\n**Nom :** {{ $json.prenom }} {{ $json.nom }}\n**Email :** {{ $json.email }}\n**Téléphone :** {{ $json.telephone }}\n**Entreprise :** {{ $json.entreprise }}\n**Message :** {{ $json.message }}",
         "options": {}
       }
     },
@@ -152,7 +152,7 @@
         "operation": "send",
         "subject": "Nous avons bien reçu votre message – Nexum Flow",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Nous avons bien reçu votre demande et nous vous recontacterons dans les plus brefs délais.</p><p>À très bientôt,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Nous avons bien reçu votre demande et nous vous recontacterons dans les plus brefs délais.</p><p>À très bientôt,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },
@@ -175,7 +175,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer {{ $env.CRM_API_KEY }}"
+              "value": "=Bearer {{ $env.CRM_API_KEY }}"
             },
             {
               "name": "Content-Type",

@@ -131,9 +131,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $('Valider le versement').item.json.email }}",
-        "subject": "Merci pour votre {{ $('Valider le versement').item.json.type }} ! 💛",
+        "subject": "=Merci pour votre {{ $('Valider le versement').item.json.type }} ! 💛",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $(\"Valider le versement\").item.json.nom }},</p><p>Un grand merci pour votre {{ $(\"Valider le versement\").item.json.type }} de <strong>{{ $(\"Valider le versement\").item.json.montant }} €</strong>. Votre reçu est en pièce jointe.</p><p>Grâce à vous, {{ $env.ASSO_NOM }} peut poursuivre ses actions.</p><p>Avec toute notre gratitude,<br>{{ $env.ASSO_NOM }}</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $(\"Valider le versement\").item.json.nom }},</p><p>Un grand merci pour votre {{ $(\"Valider le versement\").item.json.type }} de <strong>{{ $(\"Valider le versement\").item.json.montant }} €</strong>. Votre reçu est en pièce jointe.</p><p>Grâce à vous, {{ $env.ASSO_NOM }} peut poursuivre ses actions.</p><p>Avec toute notre gratitude,<br>{{ $env.ASSO_NOM }}</p></body></html>",
         "options": {
           "attachmentsUi": {
             "attachmentsBinary": [
@@ -209,9 +209,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $json.email }}",
-        "subject": "{{ $env.ASSO_NOM }} – votre adhésion arrive à échéance",
+        "subject": "={{ $env.ASSO_NOM }} – votre adhésion arrive à échéance",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.nom }},</p><p>Votre adhésion à <strong>{{ $env.ASSO_NOM }}</strong> {{ new Date($json.fin) < new Date() ? \"a expiré le\" : \"expire le\" }} {{ $json.fin }}.</p><p>Pour continuer à soutenir nos actions (et recevoir votre reçu fiscal), vous pouvez renouveler dès maintenant — répondez à cet email ou rendez-vous sur notre page d'adhésion.</p><p>Merci pour votre fidélité !<br>{{ $env.ASSO_NOM }}</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $json.nom }},</p><p>Votre adhésion à <strong>{{ $env.ASSO_NOM }}</strong> {{ new Date($json.fin) < new Date() ? \"a expiré le\" : \"expire le\" }} {{ $json.fin }}.</p><p>Pour continuer à soutenir nos actions (et recevoir votre reçu fiscal), vous pouvez renouveler dès maintenant — répondez à cet email ou rendez-vous sur notre page d'adhésion.</p><p>Merci pour votre fidélité !<br>{{ $env.ASSO_NOM }}</p></body></html>"
       }
     },
     {

@@ -62,7 +62,7 @@
             },
             {
               "role": "user",
-              "content": "Contexte: {{ $('Webhook Upload Audio').item.json.body?.contexte || 'Réunion interne' }}\nParticipants: {{ $('Webhook Upload Audio').item.json.body?.participants || 'Non précisés' }}\n\nTranscription:\n{{ $json.text || $json }}"
+              "content": "=Contexte: {{ $('Webhook Upload Audio').item.json.body?.contexte || 'Réunion interne' }}\nParticipants: {{ $('Webhook Upload Audio').item.json.body?.participants || 'Non précisés' }}\n\nTranscription:\n{{ $json.text || $json }}"
             }
           ]
         },
@@ -93,7 +93,7 @@
             },
             {
               "name": "titre",
-              "value": "CR Réunion – {{ new Date().toLocaleDateString('fr-FR') }}"
+              "value": "=CR Réunion – {{ new Date().toLocaleDateString('fr-FR') }}"
             }
           ]
         },
@@ -123,7 +123,7 @@
           "parameters": [
             {
               "name": "chemin",
-              "value": "Reunions/CR_{{ new Date().toISOString().split('T')[0] }}_{{ Date.now() }}.pdf"
+              "value": "=Reunions/CR_{{ new Date().toISOString().split('T')[0] }}_{{ Date.now() }}.pdf"
             }
           ]
         }
@@ -140,9 +140,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Compte-rendu de réunion – {{ new Date().toLocaleDateString('fr-FR') }}",
+        "subject": "=Compte-rendu de réunion – {{ new Date().toLocaleDateString('fr-FR') }}",
         "emailType": "html",
-        "message": "<html><body><h2>Compte-rendu de réunion</h2><p>Veuillez trouver ci-joint le compte-rendu généré automatiquement.</p><hr><div style='font-family:monospace;white-space:pre-wrap'>{{ $('Générer compte-rendu structuré').item.json.message.content }}</div></body></html>",
+        "message": "=<html><body><h2>Compte-rendu de réunion</h2><p>Veuillez trouver ci-joint le compte-rendu généré automatiquement.</p><hr><div style='font-family:monospace;white-space:pre-wrap'>{{ $('Générer compte-rendu structuré').item.json.message.content }}</div></body></html>",
         "sendTo": "={{ $('Webhook Upload Audio').item.json.body?.email_destinataires || $env.SMTP_USER }}",
         "options": {
           "attachmentsUi": {
@@ -178,7 +178,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_REUNIONS_CHANNEL_ID }}"
         },
-        "content": "📋 **Nouveau compte-rendu de réunion** – {{ new Date().toLocaleDateString('fr-FR') }}\n\n{{ $('Générer compte-rendu structuré').item.json.message.content.substring(0, 1500) }}...",
+        "content": "=📋 **Nouveau compte-rendu de réunion** – {{ new Date().toLocaleDateString('fr-FR') }}\n\n{{ $('Générer compte-rendu structuré').item.json.message.content.substring(0, 1500) }}...",
         "options": {}
       }
     },

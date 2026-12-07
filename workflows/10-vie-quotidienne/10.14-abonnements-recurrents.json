@@ -124,7 +124,7 @@
             },
             {
               "role": "user",
-              "content": "Récurrences détectées (total ≈ {{ $json.total_mensuel }} €/mois) :\n{{ $json.recurrents.map(r => `- ${r.libelle} : ${r.montant} €/mois (${r.nb_mois} mois)`).join('\\n') || 'aucune' }}\n\nHausses le mois dernier :\n{{ $json.hausses.map(h => `- ${h.libelle} : ${h.montant_precedent} € → ${h.montant_actuel} €`).join('\\n') || 'aucune' }}"
+              "content": "=Récurrences détectées (total ≈ {{ $json.total_mensuel }} €/mois) :\n{{ $json.recurrents.map(r => `- ${r.libelle} : ${r.montant} €/mois (${r.nb_mois} mois)`).join('\\n') || 'aucune' }}\n\nHausses le mois dernier :\n{{ $json.hausses.map(h => `- ${h.libelle} : ${h.montant_precedent} € → ${h.montant_actuel} €`).join('\\n') || 'aucune' }}"
             }
           ]
         },
@@ -146,9 +146,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $env.EMAIL_PERSO }}",
-        "subject": "💳 Abonnements & prélèvements récurrents – {{ $now.format(\"MM/yyyy\") }}",
+        "subject": "=💳 Abonnements & prélèvements récurrents – {{ $now.format(\"MM/yyyy\") }}",
         "emailType": "html",
-        "message": "<html><body>{{ $json.message.content }}</body></html>"
+        "message": "=<html><body>{{ $json.message.content }}</body></html>"
       }
     }
   ],

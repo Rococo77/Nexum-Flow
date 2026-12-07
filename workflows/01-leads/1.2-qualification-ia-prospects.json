@@ -86,7 +86,7 @@
             },
             {
               "role": "user",
-              "content": "Analyse ce prospect:\nNom: {{ $json.prenom }} {{ $json.nom }}\nEntreprise: {{ $json.entreprise }}\nEmail: {{ $json.email }}\nMessage: {{ $json.message }}\nSource: {{ $json.source }}"
+              "content": "=Analyse ce prospect:\nNom: {{ $json.prenom }} {{ $json.nom }}\nEntreprise: {{ $json.entreprise }}\nEmail: {{ $json.email }}\nMessage: {{ $json.message }}\nSource: {{ $json.source }}"
             }
           ]
         },
@@ -140,7 +140,8 @@
             "probabilite_signature": "={{ $json.probabilite_signature }}",
             "score": "={{ $json.score }}",
             "statut": "qualifie",
-            "id": "={{ $json.id }}"
+            "id": "={{ $json.lead_id }}",
+            "action_recommandee": "={{ $json.action_recommandee }}"
           },
           "matchingColumns": [
             "id"
@@ -206,7 +207,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_LEADS_CHANNEL_ID }}"
         },
-        "content": "🔥 **LEAD CHAUD** – À contacter en priorité !\n**{{ $json.prenom }} {{ $json.nom }}**\n> Type : {{ $json.type_client }}\n> Budget estimé : {{ $json.budget_estime }}\n> Probabilité signature : {{ $json.probabilite_signature }}%\n> Score : {{ $json.score }}/100\n> Action : {{ $json.action_recommandee }}",
+        "content": "=🔥 **LEAD CHAUD** – À contacter en priorité !\n**{{ $json.prenom }} {{ $json.nom }}**\n> Type : {{ $json.type_client }}\n> Budget estimé : {{ $json.budget_estime }}\n> Probabilité signature : {{ $json.probabilite_signature }}%\n> Score : {{ $json.score }}/100\n> Action : {{ $json.action_recommandee }}",
         "options": {}
       }
     },

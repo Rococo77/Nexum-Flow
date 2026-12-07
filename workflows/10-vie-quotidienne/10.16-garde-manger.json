@@ -158,7 +158,7 @@
             },
             {
               "role": "user",
-              "content": "Ingrédients à utiliser vite : {{ $json.noms }}"
+              "content": "=Ingrédients à utiliser vite : {{ $json.noms }}"
             }
           ]
         },
@@ -180,9 +180,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $env.EMAIL_PERSO }}",
-        "subject": "🥕 À consommer vite : {{ $(\"Préparer la liste\").item.json.produits.length }} produit(s)",
+        "subject": "=🥕 À consommer vite : {{ $(\"Préparer la liste\").item.json.produits.length }} produit(s)",
         "emailType": "html",
-        "message": "<html><body><h2>🥕 Bientôt périmés</h2><ul>{{ $(\"Préparer la liste\").item.json.produits.map(p => `<li>${p}</li>`).join(\"\") }}</ul>{{ $json.message.content }}</body></html>"
+        "message": "=<html><body><h2>🥕 Bientôt périmés</h2><ul>{{ $(\"Préparer la liste\").item.json.produits.map(p => `<li>${p}</li>`).join(\"\") }}</ul>{{ $json.message.content }}</body></html>"
       }
     },
     {

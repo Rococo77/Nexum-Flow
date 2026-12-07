@@ -91,7 +91,7 @@
             },
             {
               "role": "user",
-              "content": "KPIs:\n{{ JSON.stringify($('Récupérer KPIs du jour').item.json, null, 2) }}\n\nRDV aujourd'hui:\n{{ JSON.stringify($('Récupérer RDV du jour').all().map(i => i.json), null, 2) }}\n\nLeads chauds:\n{{ JSON.stringify($('Récupérer leads chauds').all().map(i => i.json), null, 2) }}"
+              "content": "=KPIs:\n{{ JSON.stringify($('Récupérer KPIs du jour').item.json, null, 2) }}\n\nRDV aujourd'hui:\n{{ JSON.stringify($('Récupérer RDV du jour').all().map(i => i.json), null, 2) }}\n\nLeads chauds:\n{{ JSON.stringify($('Récupérer leads chauds').all().map(i => i.json), null, 2) }}"
             }
           ]
         },
@@ -153,9 +153,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Briefing Direction – {{ $json.date }}",
+        "subject": "=Briefing Direction – {{ $json.date }}",
         "emailType": "html",
-        "message": "<html><body style='font-family:Arial;max-width:600px;margin:auto'><h2>Briefing Direction – {{ $json.date }}</h2><div style='background:#f8f9fa;padding:15px;border-radius:8px;margin:10px 0'><p>{{ $json.analyse_ia.replace(/\\n/g, '<br>') }}</p></div><h3>RDV du jour</h3><ul>{{ $json.rdvs.map(r => `<li>${new Date(r.date_debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} – ${r.titre} (${r.entreprise})</li>`).join('') || '<li>Aucun</li>' }}</ul><h3>KPIs clés</h3><table style='width:100%;border-collapse:collapse'><tr><td style='padding:8px;border:1px solid #ddd'>CA mois</td><td style='padding:8px;border:1px solid #ddd;font-weight:bold'>{{ Number($json.kpis.ca_mois || 0).toLocaleString('fr-FR') }}€</td></tr><tr><td style='padding:8px;border:1px solid #ddd'>Pipeline</td><td style='padding:8px;border:1px solid #ddd'>{{ Number($json.kpis.pipeline_devis || 0).toLocaleString('fr-FR') }}€</td></tr><tr><td style='padding:8px;border:1px solid #ddd'>Impayés</td><td style='padding:8px;border:1px solid #ddd;color:red'>{{ Number($json.kpis.impayes_total || 0).toLocaleString('fr-FR') }}€</td></tr><tr><td style='padding:8px;border:1px solid #ddd'>Leads qualifiés</td><td style='padding:8px;border:1px solid #ddd'>{{ $json.kpis.leads_qualifies_total }}</td></tr></table></body></html>",
+        "message": "=<html><body style='font-family:Arial;max-width:600px;margin:auto'><h2>Briefing Direction – {{ $json.date }}</h2><div style='background:#f8f9fa;padding:15px;border-radius:8px;margin:10px 0'><p>{{ $json.analyse_ia.replace(/\\n/g, '<br>') }}</p></div><h3>RDV du jour</h3><ul>{{ $json.rdvs.map(r => `<li>${new Date(r.date_debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} – ${r.titre} (${r.entreprise})</li>`).join('') || '<li>Aucun</li>' }}</ul><h3>KPIs clés</h3><table style='width:100%;border-collapse:collapse'><tr><td style='padding:8px;border:1px solid #ddd'>CA mois</td><td style='padding:8px;border:1px solid #ddd;font-weight:bold'>{{ Number($json.kpis.ca_mois || 0).toLocaleString('fr-FR') }}€</td></tr><tr><td style='padding:8px;border:1px solid #ddd'>Pipeline</td><td style='padding:8px;border:1px solid #ddd'>{{ Number($json.kpis.pipeline_devis || 0).toLocaleString('fr-FR') }}€</td></tr><tr><td style='padding:8px;border:1px solid #ddd'>Impayés</td><td style='padding:8px;border:1px solid #ddd;color:red'>{{ Number($json.kpis.impayes_total || 0).toLocaleString('fr-FR') }}€</td></tr><tr><td style='padding:8px;border:1px solid #ddd'>Leads qualifiés</td><td style='padding:8px;border:1px solid #ddd'>{{ $json.kpis.leads_qualifies_total }}</td></tr></table></body></html>",
         "sendTo": "={{ $env.SMTP_USER }}"
       }
     }

@@ -127,7 +127,7 @@
             },
             {
               "role": "user",
-              "content": "Données de réputation:\n{{ JSON.stringify($json, null, 2) }}"
+              "content": "=Données de réputation:\n{{ JSON.stringify($json, null, 2) }}"
             }
           ]
         },
@@ -174,7 +174,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_MARKETING_CHANNEL_ID }}"
         },
-        "content": "⭐ **Rapport Réputation – {{ $json.data.periode_analyse }}**\n\n📊 Note globale : **{{ $json.data.note_globale }}/5** ({{ $json.data.total_avis }} avis)\n  • Google : {{ $json.data.note_google }}/5 ({{ $json.data.nb_avis_google }} avis)\n  • Trustpilot : {{ $json.data.note_trustpilot }}/5 ({{ $json.data.nb_avis_trustpilot }} avis)\n\n**Sentiment :** {{ $json.sentiment_global }} | **Tendance :** {{ $json.tendance }}\n\n✅ **Points forts :**\n{{ $json.points_forts?.map(p => `• ${p}`).join('\\n') }}\n\n📈 **Axes d'amélioration :**\n{{ $json.points_amelioration?.map(p => `• ${p}`).join('\\n') }}\n\n💬 **Avis négatifs à traiter :** {{ $json.avis_negatifs_a_repondre?.length || 0 }}",
+        "content": "=⭐ **Rapport Réputation – {{ $json.data.periode_analyse }}**\n\n📊 Note globale : **{{ $json.data.note_globale }}/5** ({{ $json.data.total_avis }} avis)\n  • Google : {{ $json.data.note_google }}/5 ({{ $json.data.nb_avis_google }} avis)\n  • Trustpilot : {{ $json.data.note_trustpilot }}/5 ({{ $json.data.nb_avis_trustpilot }} avis)\n\n**Sentiment :** {{ $json.sentiment_global }} | **Tendance :** {{ $json.tendance }}\n\n✅ **Points forts :**\n{{ $json.points_forts?.map(p => `• ${p}`).join('\\n') }}\n\n📈 **Axes d'amélioration :**\n{{ $json.points_amelioration?.map(p => `• ${p}`).join('\\n') }}\n\n💬 **Avis négatifs à traiter :** {{ $json.avis_negatifs_a_repondre?.length || 0 }}",
         "options": {}
       }
     },
@@ -189,9 +189,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Rapport Réputation en ligne – {{ $json.data.periode_analyse }}",
+        "subject": "=Rapport Réputation en ligne – {{ $json.data.periode_analyse }}",
         "emailType": "html",
-        "message": "<html><body><h2>Rapport Réputation en ligne</h2><p>{{ $json.resume_executif }}</p><h3>Scores</h3><p>Note globale : <strong>{{ $json.data.note_globale }}/5</strong> ({{ $json.data.total_avis }} avis)</p><h3>Points forts</h3><ul>{{ $json.points_forts?.map(p => `<li>${p}</li>`).join('') }}</ul><h3>Axes d'amélioration</h3><ul>{{ $json.points_amelioration?.map(p => `<li>${p}</li>`).join('') }}</ul><h3>Recommandations</h3><ul>{{ $json.recommandations?.map(r => `<li>${r}</li>`).join('') }}</ul></body></html>",
+        "message": "=<html><body><h2>Rapport Réputation en ligne</h2><p>{{ $json.resume_executif }}</p><h3>Scores</h3><p>Note globale : <strong>{{ $json.data.note_globale }}/5</strong> ({{ $json.data.total_avis }} avis)</p><h3>Points forts</h3><ul>{{ $json.points_forts?.map(p => `<li>${p}</li>`).join('') }}</ul><h3>Axes d'amélioration</h3><ul>{{ $json.points_amelioration?.map(p => `<li>${p}</li>`).join('') }}</ul><h3>Recommandations</h3><ul>{{ $json.recommandations?.map(r => `<li>${r}</li>`).join('') }}</ul></body></html>",
         "sendTo": "={{ $env.SMTP_USER }}"
       }
     },

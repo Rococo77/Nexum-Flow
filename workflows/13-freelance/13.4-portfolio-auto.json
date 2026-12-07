@@ -56,7 +56,7 @@
             },
             {
               "role": "user",
-              "content": "Projet : {{ $json.titre_projet }}\nClient : {{ $json.client }}\nDescription : {{ $json.description }}\nStack : {{ $json.stack }}\nRésultats : {{ $json.resultats }}"
+              "content": "=Projet : {{ $json.titre_projet }}\nClient : {{ $json.client }}\nDescription : {{ $json.description }}\nStack : {{ $json.stack }}\nRésultats : {{ $json.resultats }}"
             }
           ]
         },
@@ -178,7 +178,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_MARKETING_CHANNEL_ID }}"
         },
-        "content": "🎨 **Nouvelle fiche portfolio en brouillon** : {{ $('Parser la fiche').item.json.titre }}\nRelisez et publiez depuis WordPress.",
+        "content": "=🎨 **Nouvelle fiche portfolio en brouillon** : {{ $('Parser la fiche').item.json.titre }}\nRelisez et publiez depuis WordPress.",
         "options": {}
       }
     },

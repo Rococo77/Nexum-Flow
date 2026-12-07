@@ -73,9 +73,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Dossier de candidature incomplet – {{ $json.formation_visee }}",
+        "subject": "=Dossier de candidature incomplet – {{ $json.formation_visee }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Votre dossier de candidature pour <strong>{{ $json.formation_visee }}</strong> est en attente de pièces complémentaires :</p><p style='background:#fff3cd;padding:12px;border-radius:4px'>{{ $json.pieces_manquantes }}</p><p>Merci de nous les transmettre rapidement afin que votre dossier puisse être étudié. Sans réponse de votre part, votre candidature ne pourra pas être traitée.</p><p>Cordialement,<br>Le service des admissions</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Votre dossier de candidature pour <strong>{{ $json.formation_visee }}</strong> est en attente de pièces complémentaires :</p><p style='background:#fff3cd;padding:12px;border-radius:4px'>{{ $json.pieces_manquantes }}</p><p>Merci de nous les transmettre rapidement afin que votre dossier puisse être étudié. Sans réponse de votre part, votre candidature ne pourra pas être traitée.</p><p>Cordialement,<br>Le service des admissions</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },

@@ -78,9 +78,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $env.SMTP_USER }}",
-        "subject": "📋 Déclaration URSSAF {{ $json.dans_jours === 0 ? \"AUJOURD'HUI\" : \"dans \" + $json.dans_jours + \" jours\" }}",
+        "subject": "=📋 Déclaration URSSAF {{ $json.dans_jours === 0 ? \"AUJOURD'HUI\" : \"dans \" + $json.dans_jours + \" jours\" }}",
         "emailType": "html",
-        "message": "<html><body><h2>📋 Échéance URSSAF du {{ $json.echeance }}</h2><p><strong>Période :</strong> {{ $json.periode_debut }} → {{ $json.periode_fin }}</p><p><strong>CA encaissé :</strong> {{ $json.ca }} € ({{ $json.nb_factures }} factures payées)</p><p><strong>Cotisations estimées ({{ $json.taux_pct }}%) : {{ $json.cotisations }} €</strong></p><p>Déclaration sur <a href=\"https://www.autoentrepreneur.urssaf.fr\">autoentrepreneur.urssaf.fr</a>. Montant indicatif : vérifiez votre taux réel (ACRE, versement libératoire…).</p></body></html>"
+        "message": "=<html><body><h2>📋 Échéance URSSAF du {{ $json.echeance }}</h2><p><strong>Période :</strong> {{ $json.periode_debut }} → {{ $json.periode_fin }}</p><p><strong>CA encaissé :</strong> {{ $json.ca }} € ({{ $json.nb_factures }} factures payées)</p><p><strong>Cotisations estimées ({{ $json.taux_pct }}%) : {{ $json.cotisations }} €</strong></p><p>Déclaration sur <a href=\"https://www.autoentrepreneur.urssaf.fr\">autoentrepreneur.urssaf.fr</a>. Montant indicatif : vérifiez votre taux réel (ACRE, versement libératoire…).</p></body></html>"
       }
     }
   ],

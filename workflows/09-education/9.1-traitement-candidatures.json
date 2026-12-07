@@ -56,7 +56,7 @@
             },
             {
               "role": "user",
-              "content": "Formation visée : {{ $json.formation_visee }}\nBac : {{ $json.bac_serie }} – Mention {{ $json.bac_mention }}\nMoyenne générale : {{ $json.moyenne_generale }}\nLettre de motivation : {{ $json.lettre_motivation }}"
+              "content": "=Formation visée : {{ $json.formation_visee }}\nBac : {{ $json.bac_serie }} – Mention {{ $json.bac_mention }}\nMoyenne générale : {{ $json.moyenne_generale }}\nLettre de motivation : {{ $json.lettre_motivation }}"
             }
           ]
         },
@@ -150,7 +150,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_ADMISSIONS_CHANNEL_ID }}"
         },
-        "content": "🎓 **Nouvelle candidature** – {{ $('Parser évaluation').item.json.formation_visee }}\n**Candidat :** {{ $('Parser évaluation').item.json.prenom }} {{ $('Parser évaluation').item.json.nom }}\n**Score IA :** {{ $('Parser évaluation').item.json.score }}/100 – Adéquation {{ $('Parser évaluation').item.json.adequation }}\n**Recommandation :** {{ $('Parser évaluation').item.json.recommandation }}\n**Points forts :** {{ $('Parser évaluation').item.json.points_forts }}",
+        "content": "=🎓 **Nouvelle candidature** – {{ $('Parser évaluation').item.json.formation_visee }}\n**Candidat :** {{ $('Parser évaluation').item.json.prenom }} {{ $('Parser évaluation').item.json.nom }}\n**Score IA :** {{ $('Parser évaluation').item.json.score }}/100 – Adéquation {{ $('Parser évaluation').item.json.adequation }}\n**Recommandation :** {{ $('Parser évaluation').item.json.recommandation }}\n**Points forts :** {{ $('Parser évaluation').item.json.points_forts }}",
         "options": {}
       }
     },
@@ -165,9 +165,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Candidature bien reçue – {{ $('Parser évaluation').item.json.formation_visee }}",
+        "subject": "=Candidature bien reçue – {{ $('Parser évaluation').item.json.formation_visee }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $('Parser évaluation').item.json.prenom }},</p><p>Nous accusons réception de votre candidature pour la formation <strong>{{ $('Parser évaluation').item.json.formation_visee }}</strong>.</p><p>Votre dossier va être étudié par notre commission d'admission. Vous recevrez une réponse sous 10 jours ouvrés.</p><p>Cordialement,<br>Le service des admissions</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $('Parser évaluation').item.json.prenom }},</p><p>Nous accusons réception de votre candidature pour la formation <strong>{{ $('Parser évaluation').item.json.formation_visee }}</strong>.</p><p>Votre dossier va être étudié par notre commission d'admission. Vous recevrez une réponse sous 10 jours ouvrés.</p><p>Cordialement,<br>Le service des admissions</p></body></html>",
         "sendTo": "={{ $('Parser évaluation').item.json.email }}"
       }
     },

@@ -129,7 +129,7 @@
             },
             {
               "role": "user",
-              "content": "Date : {{ $json.date }}\nMétéo : {{ $json.meteo }}\n\nActualités du jour :\n{{ $json.actualites }}\n\nRédige un digest matinal HTML (max 300 mots) avec : bonjour motivant, météo en 1 phrase, top 3 actus commentées brièvement, conseil du jour. Termine par une citation inspirante."
+              "content": "=Date : {{ $json.date }}\nMétéo : {{ $json.meteo }}\n\nActualités du jour :\n{{ $json.actualites }}\n\nRédige un digest matinal HTML (max 300 mots) avec : bonjour motivant, météo en 1 phrase, top 3 actus commentées brièvement, conseil du jour. Termine par une citation inspirante."
             }
           ]
         },

@@ -146,9 +146,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $env.EMAIL_PERSO }}",
-        "subject": "📅 {{ $json.nb }} date(s) importante(s) à venir",
+        "subject": "=📅 {{ $json.nb }} date(s) importante(s) à venir",
         "emailType": "html",
-        "message": "<html><body><h2>📅 Rappels</h2>{{ $json.html }}<p>Pensez à préparer ce qu'il faut (cadeau, papiers, renouvellement…).</p></body></html>"
+        "message": "=<html><body><h2>📅 Rappels</h2>{{ $json.html }}<p>Pensez à préparer ce qu'il faut (cadeau, papiers, renouvellement…).</p></body></html>"
       }
     }
   ],

@@ -158,7 +158,7 @@
             },
             {
               "role": "user",
-              "content": "Consommations du foyer :\n{{ $json.lignes }}"
+              "content": "=Consommations du foyer :\n{{ $json.lignes }}"
             }
           ]
         },
@@ -182,7 +182,7 @@
         "sendTo": "={{ $env.EMAIL_PERSO }}",
         "subject": "🏠 Bilan consommations du foyer",
         "emailType": "html",
-        "message": "<html><body><h2>🏠 Vos consommations</h2><pre>{{ $(\"Comparer les mois\").item.json.lignes }}</pre>{{ $json.message.content }}</body></html>"
+        "message": "=<html><body><h2>🏠 Vos consommations</h2><pre>{{ $(\"Comparer les mois\").item.json.lignes }}</pre>{{ $json.message.content }}</body></html>"
       }
     }
   ],

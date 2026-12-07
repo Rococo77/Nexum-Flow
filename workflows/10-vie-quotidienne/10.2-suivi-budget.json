@@ -114,9 +114,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "⚠️ Budget mensuel dépassé – {{ $json.pct_budget }}% utilisé",
+        "subject": "=⚠️ Budget mensuel dépassé – {{ $json.pct_budget }}% utilisé",
         "emailType": "html",
-        "message": "<html><body><h2>⚠️ Alerte budget</h2><p>Vous avez dépensé <strong>{{ $json.total_mois }} €</strong> ce mois-ci, soit <strong>{{ $json.pct_budget }}%</strong> de votre budget de {{ $json.budget_mensuel }} €.</p><h3>Répartition par catégorie :</h3><ul>={{ $json.totaux.map(r => `<li>${r.categorie} : ${r.total} €</li>`).join('') }}</ul><p>Dernière dépense enregistrée : <strong>{{ $json.derniere_depense.description }}</strong> – {{ $json.derniere_depense.montant }} € ({{ $json.derniere_depense.categorie }})</p></body></html>",
+        "message": "=<html><body><h2>⚠️ Alerte budget</h2><p>Vous avez dépensé <strong>{{ $json.total_mois }} €</strong> ce mois-ci, soit <strong>{{ $json.pct_budget }}%</strong> de votre budget de {{ $json.budget_mensuel }} €.</p><h3>Répartition par catégorie :</h3><ul>={{ $json.totaux.map(r => `<li>${r.categorie} : ${r.total} €</li>`).join('') }}</ul><p>Dernière dépense enregistrée : <strong>{{ $json.derniere_depense.description }}</strong> – {{ $json.derniere_depense.montant }} € ({{ $json.derniere_depense.categorie }})</p></body></html>",
         "sendTo": "={{ $env.EMAIL_PERSO }}"
       }
     },

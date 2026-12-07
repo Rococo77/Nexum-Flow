@@ -42,13 +42,13 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "client_id": "={{ $json.client_id }}",
-            "titre": "={{ $json.titre }}",
-            "description": "={{ $json.description }}",
-            "date_debut": "={{ $json.date_debut }}",
-            "date_fin": "={{ $json.date_fin }}",
-            "lieu": "={{ $json.lieu }}",
-            "type": "={{ $json.type }}"
+            "client_id": "={{ $json.body.client_id }}",
+            "titre": "={{ $json.body.titre }}",
+            "description": "={{ $json.body.description }}",
+            "date_debut": "={{ $json.body.date_debut }}",
+            "date_fin": "={{ $json.body.date_fin }}",
+            "lieu": "={{ $json.body.lieu }}",
+            "type": "={{ $json.body.type }}"
           },
           "matchingColumns": [],
           "schema": [],
@@ -129,7 +129,7 @@
           "parameters": [
             {
               "name": "client_id",
-              "value": "={{ $('Webhook Nouveau RDV').item.json.client_id }}"
+              "value": "={{ $('Webhook Nouveau RDV').item.json.body.client_id }}"
             },
             {
               "name": "type",
@@ -137,11 +137,11 @@
             },
             {
               "name": "titre",
-              "value": "={{ $('Webhook Nouveau RDV').item.json.titre }}"
+              "value": "={{ $('Webhook Nouveau RDV').item.json.body.titre }}"
             },
             {
               "name": "date",
-              "value": "={{ $('Webhook Nouveau RDV').item.json.date_debut }}"
+              "value": "={{ $('Webhook Nouveau RDV').item.json.body.date_debut }}"
             }
           ]
         }
@@ -158,7 +158,7 @@
       ],
       "parameters": {
         "resume": "specificTime",
-        "dateTime": "={{ new Date(new Date($('Webhook Nouveau RDV').item.json.date_debut).getTime() - 24*60*60*1000).toISOString() }}"
+        "dateTime": "={{ new Date(new Date($('Webhook Nouveau RDV').item.json.body.date_debut).getTime() - 24*60*60*1000).toISOString() }}"
       }
     },
     {
@@ -188,7 +188,7 @@
           "values": [
             {
               "column": "id",
-              "value": "={{ $('Webhook Nouveau RDV').item.json.client_id }}",
+              "value": "={{ $('Webhook Nouveau RDV').item.json.body.client_id }}",
               "condition": "equals"
             }
           ]
@@ -206,9 +206,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Rappel : Rendez-vous demain – {{ $('Webhook Nouveau RDV').item.json.titre }}",
+        "subject": "=Rappel : Rendez-vous demain – {{ $('Webhook Nouveau RDV').item.json.body.titre }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Je vous rappelle notre rendez-vous de demain :</p><ul><li><strong>Objet :</strong> {{ $('Webhook Nouveau RDV').item.json.titre }}</li><li><strong>Date :</strong> {{ new Date($('Webhook Nouveau RDV').item.json.date_debut).toLocaleString('fr-FR') }}</li><li><strong>Lieu :</strong> {{ $('Webhook Nouveau RDV').item.json.lieu }}</li></ul><p>À bientôt,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Je vous rappelle notre rendez-vous de demain :</p><ul><li><strong>Objet :</strong> {{ $('Webhook Nouveau RDV').item.json.body.titre }}</li><li><strong>Date :</strong> {{ new Date($('Webhook Nouveau RDV').item.json.body.date_debut).toLocaleString('fr-FR') }}</li><li><strong>Lieu :</strong> {{ $('Webhook Nouveau RDV').item.json.body.lieu }}</li></ul><p>À bientôt,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },

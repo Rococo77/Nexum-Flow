@@ -44,7 +44,7 @@
           "values": [
             {
               "column": "id",
-              "value": "={{ $json.client_id }}",
+              "value": "={{ $json.body.client_id }}",
               "condition": "equals"
             }
           ]
@@ -76,7 +76,7 @@
             },
             {
               "role": "user",
-              "content": "Génère un devis pour:\nClient: {{ $('Récupérer infos client').item.json.entreprise || $('Récupérer infos client').item.json.nom }}\nProjet: {{ $('Webhook Formulaire Devis').item.json.description_projet }}\nType de prestation: {{ $('Webhook Formulaire Devis').item.json.type_prestation }}\nBudget indicatif: {{ $('Webhook Formulaire Devis').item.json.budget_indicatif }}\nDélai souhaité: {{ $('Webhook Formulaire Devis').item.json.delai_souhaite }}"
+              "content": "=Génère un devis pour:\nClient: {{ $('Récupérer infos client').item.json.entreprise || $('Récupérer infos client').item.json.nom }}\nProjet: {{ $('Webhook Formulaire Devis').item.json.body.description_projet }}\nType de prestation: {{ $('Webhook Formulaire Devis').item.json.body.type_prestation }}\nBudget indicatif: {{ $('Webhook Formulaire Devis').item.json.body.budget_indicatif }}\nDélai souhaité: {{ $('Webhook Formulaire Devis').item.json.body.delai_souhaite }}"
             }
           ]
         },
@@ -97,7 +97,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const aiContent = $input.item.json.message.content;\nlet devisData;\ntry {\n  const match = aiContent.match(/\\{[\\s\\S]*\\}/);\n  devisData = JSON.parse(match[0]);\n} catch(e) { throw new Error('Parsing IA impossible: ' + e.message); }\n\nconst lignes = devisData.lignes || [];\nconst totalHT = lignes.reduce((sum, l) => sum + (l.quantite * l.prix_unitaire), 0);\nconst tva = totalHT * 0.20;\nconst totalTTC = totalHT + tva;\n\nconst numero = 'DEV-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-6);\n\nreturn {\n  ...devisData,\n  numero,\n  client_id: $('Webhook Formulaire Devis').item.json.client_id,\n  montant_ht: Math.round(totalHT * 100) / 100,\n  montant_tva: Math.round(tva * 100) / 100,\n  montant_ttc: Math.round(totalTTC * 100) / 100,\n  date_emission: new Date().toISOString().split('T')[0],\n  date_validite: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],\n  client: $('Récupérer infos client').item.json\n};"
+        "jsCode": "const aiContent = $input.item.json.message.content;\nlet devisData;\ntry {\n  const match = aiContent.match(/\\{[\\s\\S]*\\}/);\n  devisData = JSON.parse(match[0]);\n} catch(e) { throw new Error('Parsing IA impossible: ' + e.message); }\n\nconst lignes = devisData.lignes || [];\nconst totalHT = lignes.reduce((sum, l) => sum + (l.quantite * l.prix_unitaire), 0);\nconst tva = totalHT * 0.20;\nconst totalTTC = totalHT + tva;\n\nconst numero = 'DEV-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-6);\n\nreturn {\n  ...devisData,\n  numero,\n  client_id: $('Webhook Formulaire Devis').item.json.body.client_id,\n  montant_ht: Math.round(totalHT * 100) / 100,\n  montant_tva: Math.round(tva * 100) / 100,\n  montant_ttc: Math.round(totalTTC * 100) / 100,\n  date_emission: new Date().toISOString().split('T')[0],\n  date_validite: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],\n  client: $('Récupérer infos client').item.json\n};"
       }
     },
     {
@@ -106,7 +106,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
       "position": [
-        1250,
+        1500,
         300
       ],
       "parameters": {
@@ -117,7 +117,7 @@
           "parameters": [
             {
               "name": "data",
-              "value": "={{ JSON.stringify($json) }}"
+              "value": "={{ JSON.stringify($('Parser et calculer totaux').item.json) }}"
             }
           ]
         },
@@ -136,7 +136,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        1500,
+        1250,
         300
       ],
       "parameters": {
@@ -159,7 +159,7 @@
             "numero": "={{ $json.numero }}",
             "montant_ht": "={{ $json.montant_ht }}",
             "montant_ttc": "={{ $json.montant_ttc }}",
-            "statut": "={{ $json.statut }}",
+            "statut": "brouillon",
             "date_validite": "={{ $json.date_validite }}",
             "notes": "={{ $json.notes }}"
           },
@@ -181,9 +181,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Devis {{ $json.numero }} à valider – {{ $json.client.entreprise }}",
+        "subject": "=Devis {{ $('Parser et calculer totaux').item.json.numero }} à valider – {{ $('Parser et calculer totaux').item.json.client.entreprise }}",
         "emailType": "html",
-        "message": "<html><body><p>Un nouveau pré-devis a été généré automatiquement.</p><p><strong>N° :</strong> {{ $json.numero }}<br><strong>Client :</strong> {{ $json.client.entreprise }}<br><strong>Montant HT :</strong> {{ $json.montant_ht }}€<br><strong>Montant TTC :</strong> {{ $json.montant_ttc }}€<br><strong>Validité :</strong> {{ $json.date_validite }}</p><p>Veuillez valider ou ajuster ce devis avant envoi au client.</p></body></html>",
+        "message": "=<html><body><p>Un nouveau pré-devis a été généré automatiquement.</p><p><strong>N° :</strong> {{ $('Parser et calculer totaux').item.json.numero }}<br><strong>Client :</strong> {{ $('Parser et calculer totaux').item.json.client.entreprise }}<br><strong>Montant HT :</strong> {{ $('Parser et calculer totaux').item.json.montant_ht }}€<br><strong>Montant TTC :</strong> {{ $('Parser et calculer totaux').item.json.montant_ttc }}€<br><strong>Validité :</strong> {{ $('Parser et calculer totaux').item.json.date_validite }}</p><p>Veuillez valider ou ajuster ce devis avant envoi au client.</p></body></html>",
         "sendTo": "={{ $env.SMTP_USER }}",
         "options": {
           "attachmentsUi": {
@@ -210,7 +210,7 @@
           "responseCode": 200
         },
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ success: true, numero: $json.numero, montant_ttc: $json.montant_ttc }) }}"
+        "responseBody": "={{ JSON.stringify({ success: true, numero: $('Parser et calculer totaux').item.json.numero, montant_ttc: $('Parser et calculer totaux').item.json.montant_ttc }) }}"
       }
     }
   ],
@@ -252,7 +252,7 @@
       "main": [
         [
           {
-            "node": "Générer PDF via API",
+            "node": "Enregistrer devis en base",
             "type": "main",
             "index": 0
           }
@@ -263,7 +263,12 @@
       "main": [
         [
           {
-            "node": "Enregistrer devis en base",
+            "node": "Envoyer pour validation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Réponse succès",
             "type": "main",
             "index": 0
           }
@@ -274,12 +279,7 @@
       "main": [
         [
           {
-            "node": "Envoyer pour validation",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Réponse succès",
+            "node": "Générer PDF via API",
             "type": "main",
             "index": 0
           }

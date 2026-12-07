@@ -134,9 +134,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $json.email }}",
-        "subject": "Votre visite du {{ $json.date_visite }} – qu’en avez-vous pensé ?",
+        "subject": "=Votre visite du {{ $json.date_visite }} – qu’en avez-vous pensé ?",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.nom }},</p><p>Vous avez visité <strong>{{ $json.bien }}</strong> le {{ $json.date_visite }}. Qu'en avez-vous pensé ?</p><p>Si le bien vous intéresse, ou si vous souhaitez visiter d'autres biens similaires, répondez simplement à cet email — nous vous rappelons dans la journée.</p><p>Bien cordialement,<br>Votre agence</p></body></html>"
+        "message": "=<html><body><p>Bonjour {{ $json.nom }},</p><p>Vous avez visité <strong>{{ $json.bien }}</strong> le {{ $json.date_visite }}. Qu'en avez-vous pensé ?</p><p>Si le bien vous intéresse, ou si vous souhaitez visiter d'autres biens similaires, répondez simplement à cet email — nous vous rappelons dans la journée.</p><p>Bien cordialement,<br>Votre agence</p></body></html>"
       }
     },
     {
@@ -151,9 +151,9 @@
       "parameters": {
         "operation": "send",
         "sendTo": "={{ $json.agent_email }}",
-        "subject": "🔔 Relance envoyée : {{ $json.nom }} ({{ $json.bien }})",
+        "subject": "=🔔 Relance envoyée : {{ $json.nom }} ({{ $json.bien }})",
         "emailType": "html",
-        "message": "<html><body><p>La relance J+3 a été envoyée à {{ $json.nom }} ({{ $json.email }}, {{ $json.telephone }}) pour le bien : {{ $json.bien }}.</p><p>Pensez à l'appeler si pas de réponse d'ici 48h.</p></body></html>"
+        "message": "=<html><body><p>La relance J+3 a été envoyée à {{ $json.nom }} ({{ $json.email }}, {{ $json.telephone }}) pour le bien : {{ $json.bien }}.</p><p>Pensez à l'appeler si pas de réponse d'ici 48h.</p></body></html>"
       }
     },
     {

@@ -44,7 +44,7 @@
           "values": [
             {
               "column": "id",
-              "value": "={{ $json.client_id }}",
+              "value": "={{ $json.body.client_id }}",
               "condition": "equals"
             }
           ]
@@ -77,9 +77,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Votre avis nous intéresse – {{ $json.entreprise }}",
+        "subject": "=Votre avis nous intéresse – {{ $json.entreprise }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Nous espérons que la prestation <strong>{{ $('Webhook Fin de prestation').item.json.description_prestation }}</strong> a répondu à vos attentes.</p><p>Nous serions ravis de connaître votre retour d'expérience :</p><p style='text-align:center'><a href='https://g.page/r/nexum-flow/review' style='background:#4285f4;color:white;padding:12px 24px;text-decoration:none;border-radius:4px'>⭐ Laisser un avis Google</a></p><p>Cela nous aide énormément et ne prend que 2 minutes. Merci d'avance !</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Nous espérons que la prestation <strong>{{ $('Webhook Fin de prestation').item.json.body.description_prestation }}</strong> a répondu à vos attentes.</p><p>Nous serions ravis de connaître votre retour d'expérience :</p><p style='text-align:center'><a href='https://g.page/r/nexum-flow/review' style='background:#4285f4;color:white;padding:12px 24px;text-decoration:none;border-radius:4px'>⭐ Laisser un avis Google</a></p><p>Cela nous aide énormément et ne prend que 2 minutes. Merci d'avance !</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },
@@ -146,7 +146,7 @@
         "operation": "executeQuery",
         "query": "SELECT id FROM avis_clients WHERE client_id = $1 AND date_reception IS NOT NULL",
         "options": {
-          "queryReplacement": "={{ [$('Webhook Fin de prestation').item.json.client_id] }}"
+          "queryReplacement": "={{ [$('Webhook Fin de prestation').item.json.body.client_id] }}"
         }
       }
     },
@@ -189,7 +189,7 @@
         "operation": "send",
         "subject": "Dernier rappel – Votre avis compte pour nous",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $('Récupérer infos client').item.json.prenom }},</p><p>Je me permets de vous rappeler notre demande d'avis. Votre retour est précieux pour nous améliorer et aider d'autres clients à nous trouver.</p><p style='text-align:center'><a href='https://g.page/r/nexum-flow/review' style='background:#4285f4;color:white;padding:12px 24px;text-decoration:none;border-radius:4px'>⭐ Laisser un avis (2 min)</a></p><p>Merci de votre fidélité,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $('Récupérer infos client').item.json.prenom }},</p><p>Je me permets de vous rappeler notre demande d'avis. Votre retour est précieux pour nous améliorer et aider d'autres clients à nous trouver.</p><p style='text-align:center'><a href='https://g.page/r/nexum-flow/review' style='background:#4285f4;color:white;padding:12px 24px;text-decoration:none;border-radius:4px'>⭐ Laisser un avis (2 min)</a></p><p>Merci de votre fidélité,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $('Récupérer infos client').item.json.email }}"
       }
     }

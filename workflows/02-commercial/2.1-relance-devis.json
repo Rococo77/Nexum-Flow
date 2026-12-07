@@ -99,9 +99,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Votre devis n°{{ $json.numero }} – Avez-vous eu le temps d'y jeter un œil ?",
+        "subject": "=Votre devis n°{{ $json.numero }} – Avez-vous eu le temps d'y jeter un œil ?",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Je me permets de revenir vers vous concernant le devis n°<strong>{{ $json.numero }}</strong> d'un montant de <strong>{{ $json.montant_ttc }}€ TTC</strong> que nous vous avons transmis il y a quelques jours.</p><p>Avez-vous eu l'occasion de l'étudier ? N'hésitez pas à me faire part de vos questions ou ajustements éventuels.</p><p>Ce devis est valable jusqu'au {{ $json.date_validite }}.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Je me permets de revenir vers vous concernant le devis n°<strong>{{ $json.numero }}</strong> d'un montant de <strong>{{ $json.montant_ttc }}€ TTC</strong> que nous vous avons transmis il y a quelques jours.</p><p>Avez-vous eu l'occasion de l'étudier ? N'hésitez pas à me faire part de vos questions ou ajustements éventuels.</p><p>Ce devis est valable jusqu'au {{ $json.date_validite }}.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },
@@ -116,9 +116,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Dernier rappel – Devis n°{{ $json.numero }} expire bientôt",
+        "subject": "=Dernier rappel – Devis n°{{ $json.numero }} expire bientôt",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $json.prenom }},</p><p>Je vous contacte une dernière fois au sujet du devis n°<strong>{{ $json.numero }}</strong>. Il arrive à expiration le <strong>{{ $json.date_validite }}</strong>.</p><p>Si ce projet n'est plus d'actualité, pas de souci — je clôture simplement le dossier. Sinon, je suis disponible pour en discuter.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $json.prenom }},</p><p>Je vous contacte une dernière fois au sujet du devis n°<strong>{{ $json.numero }}</strong>. Il arrive à expiration le <strong>{{ $json.date_validite }}</strong>.</p><p>Si ce projet n'est plus d'actualité, pas de souci — je clôture simplement le dossier. Sinon, je suis disponible pour en discuter.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $json.email }}"
       }
     },
@@ -162,7 +162,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_COMMERCIAL_CHANNEL_ID }}"
         },
-        "content": "📧 Relance n°{{ $json.nb_relances + 1 }} envoyée\n**Client :** {{ $json.prenom }} {{ $json.nom }} ({{ $json.entreprise }})\n**Devis :** n°{{ $json.numero }} – {{ $json.montant_ttc }}€ TTC\n**Expire le :** {{ $json.date_validite }}",
+        "content": "=📧 Relance n°{{ $json.nb_relances + 1 }} envoyée\n**Client :** {{ $json.prenom }} {{ $json.nom }} ({{ $json.entreprise }})\n**Devis :** n°{{ $json.numero }} – {{ $json.montant_ttc }}€ TTC\n**Expire le :** {{ $json.date_validite }}",
         "options": {}
       }
     }

@@ -177,7 +177,7 @@
           "parameters": [
             {
               "name": "chemin",
-              "value": "Clients/{{ $('Récupérer client et devis').item.json.entreprise }}/Factures/{{ $('Générer numéro de facture').item.json.numero_facture }}.pdf"
+              "value": "=Clients/{{ $('Récupérer client et devis').item.json.entreprise }}/Factures/{{ $('Générer numéro de facture').item.json.numero_facture }}.pdf"
             },
             {
               "name": "client_id",
@@ -198,9 +198,9 @@
       ],
       "parameters": {
         "operation": "send",
-        "subject": "Votre facture n°{{ $('Générer numéro de facture').item.json.numero_facture }}",
+        "subject": "=Votre facture n°{{ $('Générer numéro de facture').item.json.numero_facture }}",
         "emailType": "html",
-        "message": "<html><body><p>Bonjour {{ $('Récupérer client et devis').item.json.prenom }},</p><p>Veuillez trouver ci-joint votre facture n°<strong>{{ $('Générer numéro de facture').item.json.numero_facture }}</strong> d'un montant de <strong>{{ $('Générer numéro de facture').item.json.montant_ttc }}€ TTC</strong>.</p><p>Merci de votre confiance.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
+        "message": "=<html><body><p>Bonjour {{ $('Récupérer client et devis').item.json.prenom }},</p><p>Veuillez trouver ci-joint votre facture n°<strong>{{ $('Générer numéro de facture').item.json.numero_facture }}</strong> d'un montant de <strong>{{ $('Générer numéro de facture').item.json.montant_ttc }}€ TTC</strong>.</p><p>Merci de votre confiance.</p><p>Cordialement,<br>L'équipe Nexum Flow</p></body></html>",
         "sendTo": "={{ $('Récupérer client et devis').item.json.email }}",
         "options": {
           "attachmentsUi": {

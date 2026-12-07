@@ -129,7 +129,7 @@
         "operation": "send",
         "subject": "=🏷️ Baisse de prix : {{ $json.nom }} ({{ $json.variation_pct }}%)",
         "emailType": "html",
-        "message": "<html><body><h2>💰 Bonne affaire détectée !</h2><p><strong>{{ $json.nom }}</strong></p><p>Prix précédent : <s>{{ $json.prix_precedent }} €</s><br>Prix actuel : <strong style='color:green'>{{ $json.prix_actuel }} €</strong><br>Économie : <strong>{{ $json.variation_pct }}%</strong></p><p><a href='{{ $json.url }}' style='background:#2563eb;color:white;padding:10px 20px;text-decoration:none;border-radius:4px'>Voir le produit</a></p></body></html>",
+        "message": "=<html><body><h2>💰 Bonne affaire détectée !</h2><p><strong>{{ $json.nom }}</strong></p><p>Prix précédent : <s>{{ $json.prix_precedent }} €</s><br>Prix actuel : <strong style='color:green'>{{ $json.prix_actuel }} €</strong><br>Économie : <strong>{{ $json.variation_pct }}%</strong></p><p><a href='{{ $json.url }}' style='background:#2563eb;color:white;padding:10px 20px;text-decoration:none;border-radius:4px'>Voir le produit</a></p></body></html>",
         "sendTo": "={{ $env.EMAIL_PERSO }}"
       }
     }

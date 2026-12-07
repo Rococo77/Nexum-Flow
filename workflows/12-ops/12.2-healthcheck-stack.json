@@ -145,7 +145,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_ADMIN_CHANNEL_ID }}"
         },
-        "content": "🔥 **STACK NEXUM – PANNE DÉTECTÉE**\n{{ $json.pannes.join('\\n') }}\n⏰ {{ $json.verifie_le }}",
+        "content": "=🔥 **STACK NEXUM – PANNE DÉTECTÉE**\n{{ $json.pannes.join('\\n') }}\n⏰ {{ $json.verifie_le }}",
         "options": {}
       }
     }

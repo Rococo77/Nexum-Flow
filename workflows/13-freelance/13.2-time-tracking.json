@@ -159,7 +159,7 @@
             },
             {
               "role": "user",
-              "content": "Semaine : {{ $json.total }} h au total\n{{ $json.lignes }}"
+              "content": "=Semaine : {{ $json.total }} h au total\n{{ $json.lignes }}"
             }
           ]
         },
@@ -192,7 +192,7 @@
           "mode": "id",
           "value": "={{ $env.DISCORD_PROJETS_CHANNEL_ID }}"
         },
-        "content": "⏱️ **Temps de la semaine** ({{ $('Préparer le bilan').item.json.total }} h)\n{{ $('Préparer le bilan').item.json.lignes }}\n\n{{ $json.message.content }}",
+        "content": "=⏱️ **Temps de la semaine** ({{ $('Préparer le bilan').item.json.total }} h)\n{{ $('Préparer le bilan').item.json.lignes }}\n\n{{ $json.message.content }}",
         "options": {}
       }
     }
