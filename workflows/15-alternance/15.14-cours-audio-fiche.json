@@ -1,0 +1,158 @@
+{
+  "name": "15.14 – Cours enregistré : audio → transcription → fiche",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1514-1514-1514-000000000001",
+      "name": "Webhook Cours audio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cours-audio",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1514-1514-1514-000000000002",
+      "name": "Transcrire le cours (Whisper)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "data",
+        "options": {
+          "language": "fr"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1514-1514-1514-000000000003",
+      "name": "Préparer la fiche",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        710,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const hook = $('Webhook Cours audio').item.json;\nconst body = hook.body && typeof hook.body === 'object' ? hook.body : {};\nconst query = hook.query || {};\nconst texte = String($input.item.json.text || '').trim();\nif (texte.length < 100) throw new Error(\"Transcription trop courte ou vide : vérifie l'enregistrement\");\nconst n = parseInt(body.nb_cartes || query.nb_cartes, 10);\nreturn {\n  matiere: String(body.matiere || query.matiere || 'Cours').substring(0, 255),\n  titre: String(body.titre || query.titre || '').substring(0, 255),\n  contenu: texte,\n  nb_cartes: !isNaN(n) ? n : 10\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1514-1514-1514-000000000004",
+      "name": "Générer la fiche (15.6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://n8n:5678/webhook/fiche-revision",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1514-1514-1514-000000000005",
+      "name": "Réponse cours",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1170,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, transcription_caracteres: $('Préparer la fiche').item.json.contenu.length, fiche: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Cours audio": {
+      "main": [
+        [
+          {
+            "node": "Transcrire le cours (Whisper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcrire le cours (Whisper)": {
+      "main": [
+        [
+          {
+            "node": "Préparer la fiche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la fiche": {
+      "main": [
+        [
+          {
+            "node": "Générer la fiche (15.6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Générer la fiche (15.6)": {
+      "main": [
+        [
+          {
+            "node": "Réponse cours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1514-1514-1514-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-etudes",
+      "name": "etudes"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "name": "15.5 – Plan de révision IA (répétition espacée)",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000001",
+      "name": "Webhook Plan de révision",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "plan-revision",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000002",
+      "name": "Valider le plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst matiere = String(b.matiere || '').trim().substring(0, 255);\nif (!matiere) throw new Error('matiere requise');\nconst examen = String(b.date_examen || '').trim();\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(examen)) throw new Error('date_examen requise au format YYYY-MM-DD');\nconst aujourdhui = $now.toFormat('yyyy-MM-dd');\nconst DAY = 86400000;\nconst jours = Math.round((Date.parse(examen + 'T00:00:00Z') - Date.parse(aujourdhui + 'T00:00:00Z')) / DAY);\nif (isNaN(jours) || jours < 1) throw new Error('date_examen doit être dans le futur');\nlet themes = Array.isArray(b.themes) ? b.themes : String(b.themes || '').split(/[\\n,;]+/);\nthemes = themes.map((t) => String(t).trim()).filter(Boolean).slice(0, 20);\nconst h = Number(b.heures_par_jour);\nconst horizon = Math.min(jours, 45);\nconst debut = Date.parse(aujourdhui + 'T00:00:00Z') + (jours - horizon) * DAY;\nconst dates = [];\nfor (let i = 0; i < horizon; i++) dates.push(new Date(debut + i * DAY).toISOString().split('T')[0]);\nreturn {\n  matiere, date_examen: examen, jours_restants: jours, themes, dates,\n  heures_par_jour: !isNaN(h) && h > 0 ? Math.min(h, 10) : 2\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000003",
+      "name": "Construire le planning (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        710,
+        300
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Tu es un coach de révision. Construis un planning jour par jour pour préparer un examen, en appliquant la répétition espacée : chaque thème est vu puis revu à intervalles croissants ; les deux derniers jours sont consacrés aux annales et à la révision active (fiches, quiz) ; la veille de l'examen est légère. Retourne UNIQUEMENT un JSON valide avec les clés : plan (tableau avec exactement un élément par date fournie, chaque élément ayant date, theme, activite, duree_h) et conseils (tableau de 3 à 5 conseils courts). Respecte la charge quotidienne indiquée."
+            },
+            {
+              "role": "user",
+              "content": "=Matière : {{ $json.matiere }}\nExamen le {{ $json.date_examen }} (dans {{ $json.jours_restants }} jours)\nCharge quotidienne : {{ $json.heures_par_jour }} h\nThèmes à couvrir : {{ $json.themes.length ? $json.themes.join(' ; ') : '(non précisés : déduis les grands chapitres de la matière)' }}\nDates à planifier : {{ $json.dates.join(', ') }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 3500
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000004",
+      "name": "Assembler le plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const base = $('Valider le plan').item.json;\nconst content = $input.item.json.message.content;\nlet ia = {};\ntry { ia = JSON.parse(content.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ia = {}; }\nconst parDate = {};\nfor (const j of (Array.isArray(ia.plan) ? ia.plan : [])) if (j && j.date) parDate[String(j.date)] = j;\nconst themes = base.themes.length ? base.themes : ['Révision générale'];\nconst plan = base.dates.map((date, i) => {\n  const j = parDate[date] || {};\n  const d = Number(j.duree_h);\n  return {\n    date,\n    theme: String(j.theme || themes[i % themes.length]).substring(0, 200),\n    activite: String(j.activite || 'Relire le cours et refaire les exercices').substring(0, 300),\n    duree_h: d > 0 ? Math.min(d, 12) : base.heures_par_jour\n  };\n});\nconst total = Math.round(plan.reduce((s, p) => s + p.duree_h, 0) * 10) / 10;\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst lignes = plan.map((p) => `<tr><td>${p.date}</td><td>${esc(p.theme)}</td><td>${esc(p.activite)}</td><td>${p.duree_h} h</td></tr>`).join('');\nconst conseils = (Array.isArray(ia.conseils) ? ia.conseils : []).slice(0, 5).map((c) => `<li>${esc(c)}</li>`).join('');\nreturn {\n  matiere: base.matiere, date_examen: base.date_examen, nb_jours: plan.length, total_heures: total,\n  plan_json: JSON.stringify(plan),\n  html: '<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\"><tr><th>Date</th><th>Thème</th><th>Activité</th><th>Durée</th></tr>' +\n        lignes + '</table>' + (conseils ? `<h3>Conseils</h3><ul>${conseils}</ul>` : '')\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000005",
+      "name": "Enregistrer le plan",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1170,
+        300
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "plans_revision"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "matiere": "={{ $json.matiere }}",
+            "date_examen": "={{ $json.date_examen }}",
+            "plan": "={{ $json.plan_json }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000006",
+      "name": "Envoyer le plan",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "=📅 Plan de révision {{ $('Assembler le plan').item.json.matiere }} – examen le {{ $('Assembler le plan').item.json.date_examen }}",
+        "emailType": "html",
+        "message": "=<html><body><h2>📅 Ton plan de révision</h2><p>{{ $('Assembler le plan').item.json.nb_jours }} jours, {{ $('Assembler le plan').item.json.total_heures }} h au total.</p>{{ $('Assembler le plan').item.json.html }}</body></html>"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1505-1505-1505-000000000007",
+      "name": "Réponse plan",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1630,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, nb_jours: $('Assembler le plan').item.json.nb_jours, total_heures: $('Assembler le plan').item.json.total_heures }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Plan de révision": {
+      "main": [
+        [
+          {
+            "node": "Valider le plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider le plan": {
+      "main": [
+        [
+          {
+            "node": "Construire le planning (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construire le planning (IA)": {
+      "main": [
+        [
+          {
+            "node": "Assembler le plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assembler le plan": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer le plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer le plan": {
+      "main": [
+        [
+          {
+            "node": "Envoyer le plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer le plan": {
+      "main": [
+        [
+          {
+            "node": "Réponse plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1505-1505-1505-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-etudes",
+      "name": "etudes"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

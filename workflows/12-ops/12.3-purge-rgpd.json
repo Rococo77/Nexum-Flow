@@ -168,7 +168,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH e AS (\n  DELETE FROM workflow_errors\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n), m AS (\n  DELETE FROM mentions_marque\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n), b AS (\n  DELETE FROM briefings_envoyes\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n)\nSELECT ((SELECT COUNT(*) FROM e) + (SELECT COUNT(*) FROM m)\n  + (SELECT COUNT(*) FROM b))::int AS supprimes",
+        "query": "WITH e AS (\n  DELETE FROM workflow_errors\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n), m AS (\n  DELETE FROM mentions_marque\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n), b AS (\n  DELETE FROM briefings_envoyes\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n), o AS (\n  DELETE FROM offres_alternance_vues\n  WHERE created_at < NOW() - make_interval(months => $1) RETURNING id\n)\nSELECT ((SELECT COUNT(*) FROM e) + (SELECT COUNT(*) FROM m)\n  + (SELECT COUNT(*) FROM b) + (SELECT COUNT(*) FROM o))::int AS supprimes",
         "options": {
           "queryReplacement": "={{ [Number($env.RETENTION_MOIS_TECHNIQUE || 6)] }}"
         }
@@ -185,7 +185,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const total = {\n  'Leads inactifs': $('Purger leads inactifs').first().json.supprimes || 0,\n  'Emails traités': $('Purger emails traités').first().json.supprimes || 0,\n  'Questions scolarité': $('Purger questions scolarité').first().json.supprimes || 0,\n  'Candidatures refusées': $('Purger candidatures refusées').first().json.supprimes || 0,\n  'Réservations restaurant': $('Purger réservations passées').first().json.supprimes || 0,\n  'Visites immobilières': $('Purger visites immobilières').first().json.supprimes || 0,\n  'Dons (min. légal 6 ans)': $('Purger dons anciens').first().json.supprimes || 0,\n  'Membres asso inactifs': $('Purger membres inactifs').first().json.supprimes || 0,\n  'Journaux techniques (erreurs, mentions, briefings)': $('Purger journaux techniques').first().json.supprimes || 0,\n};\nconst lignes = Object.entries(total).map(([k, v]) => `• ${k} : ${v}`);\nconst somme = Object.values(total).reduce((a, b) => a + b, 0);\nreturn [{ json: { lignes, somme, purge_le: new Date().toISOString().split('T')[0] } }];"
+        "jsCode": "const total = {\n  'Leads inactifs': $('Purger leads inactifs').first().json.supprimes || 0,\n  'Emails traités': $('Purger emails traités').first().json.supprimes || 0,\n  'Questions scolarité': $('Purger questions scolarité').first().json.supprimes || 0,\n  'Candidatures refusées': $('Purger candidatures refusées').first().json.supprimes || 0,\n  'Réservations restaurant': $('Purger réservations passées').first().json.supprimes || 0,\n  'Visites immobilières': $('Purger visites immobilières').first().json.supprimes || 0,\n  'Dons (min. légal 6 ans)': $('Purger dons anciens').first().json.supprimes || 0,\n  'Membres asso inactifs': $('Purger membres inactifs').first().json.supprimes || 0,\n  'Journaux techniques (erreurs, mentions, briefings, offres vues)': $('Purger journaux techniques').first().json.supprimes || 0,\n};\nconst lignes = Object.entries(total).map(([k, v]) => `• ${k} : ${v}`);\nconst somme = Object.values(total).reduce((a, b) => a + b, 0);\nreturn [{ json: { lignes, somme, purge_le: new Date().toISOString().split('T')[0] } }];"
       }
     },
     {

@@ -1,0 +1,470 @@
+{
+  "name": "15.9 – Suivi des candidatures (alternance, stage, emploi)",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000001",
+      "name": "Webhook Candidature",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        100
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "candidature-alternance",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000002",
+      "name": "Valider la candidature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst entreprise = String(b.entreprise || '').trim().substring(0, 255);\nif (!entreprise) throw new Error('entreprise requise');\nconst email = String(b.contact_email || '').trim().toLowerCase();\nif (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) throw new Error('contact_email invalide');\nconst url = String(b.url || '').trim();\nreturn {\n  entreprise,\n  poste: String(b.poste || '').trim().substring(0, 255),\n  url: /^https?:\\/\\//.test(url) ? url.substring(0, 1000) : '',\n  contact_email: email,\n  notes: String(b.notes || '').substring(0, 1000)\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000003",
+      "name": "Enregistrer la candidature",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        710,
+        100
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "candidatures_alternance"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "entreprise": "={{ $json.entreprise }}",
+            "poste": "={{ $json.poste }}",
+            "url": "={{ $json.url }}",
+            "contact_email": "={{ $json.contact_email }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000004",
+      "name": "Réponse candidature",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        940,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, id: $json.id, entreprise: $('Valider la candidature').item.json.entreprise }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000005",
+      "name": "Webhook Statut candidature",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        330
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "candidature-statut",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000006",
+      "name": "Valider le statut",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        330
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst id = String(b.id || '').trim();\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error('id (UUID) requis');\nconst statuts = ['envoyee', 'relancee', 'entretien', 'refus', 'acceptee', 'sans_suite'];\nif (!statuts.includes(b.statut)) throw new Error('statut invalide (' + statuts.join(' | ') + ')');\nreturn { id, statut: b.statut };"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000007",
+      "name": "Mettre à jour le statut",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        710,
+        330
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH u AS (UPDATE candidatures_alternance SET statut = $2, updated_at = NOW()\n           WHERE id = $1::uuid RETURNING entreprise)\nSELECT COALESCE((SELECT entreprise FROM u LIMIT 1), '') AS entreprise, (SELECT COUNT(*) FROM u)::int AS nb",
+        "options": {
+          "queryReplacement": "={{ [$json.id, $json.statut] }}"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000008",
+      "name": "Réponse statut",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        940,
+        330
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: $json.nb > 0, entreprise: $json.entreprise }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000009",
+      "name": "Jours ouvrés 9h15",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        600
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 9 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000010",
+      "name": "Candidatures à relancer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, entreprise, COALESCE(poste, '') AS poste, COALESCE(contact_email, '') AS contact_email,\n       date_candidature::text AS date_candidature, nb_relances\nFROM candidatures_alternance\nWHERE statut IN ('envoyee', 'relancee') AND nb_relances < 2\n  AND ((derniere_relance IS NULL AND date_candidature <= CURRENT_DATE - 7)\n       OR derniere_relance <= CURRENT_DATE - 10)\nORDER BY date_candidature\nLIMIT 10",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000011",
+      "name": "Rédiger la relance (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        710,
+        600
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=Tu rédiges un email de relance court (80 à 120 mots) pour une candidature en alternance restée sans réponse. Ton poli, motivé et concret, sans pression ni excuses. S'il y a déjà eu une relance, reste très bref et propose un court échange téléphonique. Profil du candidat : {{ $env.PROFIL_CANDIDAT || '(non renseigné)' }}. Retourne UNIQUEMENT un JSON valide avec les clés objet et corps_html (HTML léger : paragraphes p)."
+            },
+            {
+              "role": "user",
+              "content": "=Entreprise : {{ $json.entreprise }}\nPoste : {{ $json.poste || 'non précisé' }}\nCandidature envoyée le {{ $json.date_candidature }}\nRelances déjà faites : {{ $json.nb_relances }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.4,
+          "maxTokens": 500
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000012",
+      "name": "Préparer le brouillon",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        600
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const c = $('Candidatures à relancer').item.json;\nlet r = {};\ntry { r = JSON.parse($input.item.json.message.content.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { r = {}; }\nreturn {\n  id: c.id,\n  entreprise: c.entreprise,\n  to: c.contact_email || '',\n  objet: String(r.objet || `Candidature en alternance – ${c.poste || 'poste'} – relance`).substring(0, 200),\n  corps: String(r.corps_html ||\n    `<p>Bonjour,</p><p>Je me permets de revenir vers vous au sujet de ma candidature${c.poste ? ' pour le poste « ' + c.poste + ' »' : ''} ` +\n    `envoyée le ${c.date_candidature}. Je reste très motivé(e) et disponible pour échanger.</p><p>Cordialement</p>`)\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000013",
+      "name": "Brouillon de relance",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1170,
+        600
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.objet }}",
+        "emailType": "html",
+        "message": "={{ $json.corps }}",
+        "options": {
+          "sendTo": "={{ $json.to }}"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000014",
+      "name": "Noter la relance",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1400,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE candidatures_alternance SET nb_relances = nb_relances + 1, derniere_relance = CURRENT_DATE,\n  statut = 'relancee', updated_at = NOW()\nWHERE id = $1::uuid\nRETURNING id",
+        "options": {
+          "queryReplacement": "={{ [$('Préparer le brouillon').item.json.id] }}"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000015",
+      "name": "Résumé des relances",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1630,
+        600
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const noms = $('Préparer le brouillon').all().map((i) => i.json.entreprise);\nreturn [{ json: { nb: noms.length, noms: noms.join(', ') } }];"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1509-1509-1509-000000000016",
+      "name": "Prévenir : brouillons prêts",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        600
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "=✉️ {{ $json.nb }} brouillon(s) de relance prêt(s) dans Gmail",
+        "emailType": "html",
+        "message": "=<html><body><p>Relances préparées pour : <strong>{{ $json.noms }}</strong>.</p><p>Rien n'est envoyé automatiquement : relis chaque brouillon, personnalise-le et envoie-le.</p></body></html>"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Candidature": {
+      "main": [
+        [
+          {
+            "node": "Valider la candidature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider la candidature": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la candidature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer la candidature": {
+      "main": [
+        [
+          {
+            "node": "Réponse candidature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Statut candidature": {
+      "main": [
+        [
+          {
+            "node": "Valider le statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider le statut": {
+      "main": [
+        [
+          {
+            "node": "Mettre à jour le statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre à jour le statut": {
+      "main": [
+        [
+          {
+            "node": "Réponse statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jours ouvrés 9h15": {
+      "main": [
+        [
+          {
+            "node": "Candidatures à relancer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidatures à relancer": {
+      "main": [
+        [
+          {
+            "node": "Rédiger la relance (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger la relance (IA)": {
+      "main": [
+        [
+          {
+            "node": "Préparer le brouillon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer le brouillon": {
+      "main": [
+        [
+          {
+            "node": "Brouillon de relance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brouillon de relance": {
+      "main": [
+        [
+          {
+            "node": "Noter la relance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Noter la relance": {
+      "main": [
+        [
+          {
+            "node": "Résumé des relances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Résumé des relances": {
+      "main": [
+        [
+          {
+            "node": "Prévenir : brouillons prêts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1509-1509-1509-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-alternance",
+      "name": "alternance"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

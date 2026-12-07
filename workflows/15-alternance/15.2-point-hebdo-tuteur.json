@@ -1,0 +1,202 @@
+{
+  "name": "15.2 – Point hebdomadaire au tuteur (brouillon)",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1502-1502-1502-000000000001",
+      "name": "Vendredi 16h30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 16 * * 5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1502-1502-1502-000000000002",
+      "name": "Missions de la semaine",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT date::text AS date, mission, COALESCE(description, '') AS description,\n       heures::float AS heures, COALESCE(competences, '') AS competences\nFROM missions_alternance\nWHERE date >= date_trunc('week', CURRENT_DATE)::date AND date <= CURRENT_DATE\nORDER BY date, created_at",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1502-1502-1502-000000000003",
+      "name": "Préparer le contexte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        710,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r.mission);\nif (!rows.length) return [];\nconst total = Math.round(rows.reduce((s, r) => s + (r.heures || 0), 0) * 10) / 10;\nconst lignes = rows.map((r) => `- ${r.date} · ${r.mission} (${r.heures} h)` +\n  (r.description ? ` : ${r.description}` : '') + (r.competences ? ` [compétences : ${r.competences}]` : '')).join('\\n');\nreturn [{ json: { lignes, total_heures: total, nb: rows.length } }];"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1502-1502-1502-000000000004",
+      "name": "Rédiger le point (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Tu aides un apprenti à rédiger son point hebdomadaire pour son tuteur en entreprise. Écris à la première personne, ton professionnel et sobre, factuel. Format HTML léger (balises h3, ul, li, p uniquement) avec ces sections : Réalisations de la semaine ; Difficultés rencontrées et solutions ; Ce que j'ai appris ; Prévu la semaine prochaine (à confirmer). N'invente rien : si rien n'indique de difficulté, écris « Rien de bloquant cette semaine » ; pour la semaine suivante, propose des suites logiques des missions en les marquant « à confirmer »."
+            },
+            {
+              "role": "user",
+              "content": "=Missions de la semaine ({{ $json.total_heures }} h au total) :\n{{ $json.lignes }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 1000
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1502-1502-1502-000000000005",
+      "name": "Brouillon pour le tuteur",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1170,
+        300
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "=Point hebdomadaire alternance – semaine {{ $now.weekNumber }}",
+        "emailType": "html",
+        "message": "=<html><body>{{ $json.message.content }}<p>Bonne fin de semaine,</p></body></html>",
+        "options": {
+          "sendTo": "={{ $env.TUTEUR_EMAIL }}"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1502-1502-1502-000000000006",
+      "name": "Prévenir : brouillon prêt",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "✉️ Ton point hebdo est prêt (brouillon Gmail)",
+        "emailType": "html",
+        "message": "=<html><body><p>Ton point hebdomadaire pour ton tuteur est dans tes <strong>Brouillons Gmail</strong> ({{ $('Préparer le contexte').item.json.nb }} mission(s), {{ $('Préparer le contexte').item.json.total_heures }} h). Relis-le, ajuste, envoie.</p></body></html>"
+      }
+    }
+  ],
+  "connections": {
+    "Vendredi 16h30": {
+      "main": [
+        [
+          {
+            "node": "Missions de la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Missions de la semaine": {
+      "main": [
+        [
+          {
+            "node": "Préparer le contexte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer le contexte": {
+      "main": [
+        [
+          {
+            "node": "Rédiger le point (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger le point (IA)": {
+      "main": [
+        [
+          {
+            "node": "Brouillon pour le tuteur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brouillon pour le tuteur": {
+      "main": [
+        [
+          {
+            "node": "Prévenir : brouillon prêt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1502-1502-1502-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-alternance",
+      "name": "alternance"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "name": "15.12 – Briefing de la semaine (rythme école/entreprise)",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000001",
+      "name": "Dimanche 18h30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 18 * * 0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000002",
+      "name": "Rythme de la semaine",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(string_agg(type || ' : ' || date_debut::text || ' → ' || date_fin::text ||\n         COALESCE(' (' || NULLIF(libelle, '') || ')', ''), E'\\n' ORDER BY date_debut), '') AS periodes\nFROM periodes_alternance\nWHERE date_fin >= CURRENT_DATE AND date_debut <= CURRENT_DATE + 7",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000003",
+      "name": "Échéances de la semaine",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        710,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(string_agg(\n         CASE WHEN date_echeance < CURRENT_DATE THEN '⚠️ EN RETARD – ' ELSE '' END ||\n         titre || COALESCE(' (' || NULLIF(matiere, '') || ')', '') || ' – ' || type || ' le ' || date_echeance::text,\n         E'\\n' ORDER BY date_echeance), '') AS echeances,\n       COUNT(*)::int AS nb\nFROM echeances_etudes\nWHERE fait = FALSE AND date_echeance <= CURRENT_DATE + 7 AND date_echeance >= CURRENT_DATE - 14",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000004",
+      "name": "Révisions et candidatures",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (SELECT COUNT(*) FROM flashcards WHERE boite <= 5 AND prochaine_revision <= CURRENT_DATE + 7)::int AS cartes,\n       (SELECT COUNT(*) FROM candidatures_alternance WHERE statut IN ('envoyee', 'relancee'))::int AS candidatures_en_attente",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000005",
+      "name": "Agenda de la semaine",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        1170,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_CALENDAR_ID }}"
+        },
+        "returnAll": false,
+        "limit": 30,
+        "options": {
+          "timeMin": "={{ new Date().toISOString() }}",
+          "timeMax": "={{ new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }}",
+          "singleEvents": true,
+          "orderBy": "startTime"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000006",
+      "name": "Préparer le briefing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const periodes = $('Rythme de la semaine').first().json.periodes || '';\nconst ech = $('Échéances de la semaine').first().json;\nconst rev = $('Révisions et candidatures').first().json;\nconst events = $('Agenda de la semaine').all().map((i) => i.json).filter((e) => e.summary);\nconst agenda = events.map((e) => {\n  const d = String((e.start || {}).dateTime || (e.start || {}).date || '').substring(0, 16).replace('T', ' ');\n  return `- ${d} : ${e.summary}`;\n}).join('\\n');\nreturn [{ json: {\n  periodes: periodes || 'aucune période renseignée',\n  echeances: ech.echeances || 'aucune échéance dans les 7 jours',\n  nb_echeances: ech.nb || 0,\n  cartes: rev.cartes || 0,\n  candidatures: rev.candidatures_en_attente || 0,\n  agenda: agenda || 'rien dans le calendrier'\n} }];"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000007",
+      "name": "Rédiger le briefing (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1630,
+        300
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Tu es l'assistant d'un étudiant en alternance. À partir des éléments fournis, rédige le briefing de sa semaine en HTML léger (h3, ul, li, p) : 1) le rythme (entreprise, école ou vacances) ; 2) les priorités, classées par urgence, avec ce qu'il faut faire en premier ; 3) l'agenda ; 4) trois conseils d'organisation adaptés à cette semaine. N'invente rien : appuie-toi uniquement sur les éléments fournis."
+            },
+            {
+              "role": "user",
+              "content": "=Rythme :\n{{ $json.periodes }}\n\nÉchéances ({{ $json.nb_echeances }}) :\n{{ $json.echeances }}\n\nAgenda :\n{{ $json.agenda }}\n\nFlashcards à revoir cette semaine : {{ $json.cartes }}\nCandidatures en attente de réponse : {{ $json.candidatures }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 1100
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1512-1512-1512-000000000008",
+      "name": "Envoyer le briefing",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        300
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "=🗓️ Ta semaine : {{ $('Préparer le briefing').item.json.nb_echeances }} échéance(s), {{ $('Préparer le briefing').item.json.cartes }} carte(s) à revoir",
+        "emailType": "html",
+        "message": "=<html><body>{{ $json.message.content }}</body></html>"
+      }
+    }
+  ],
+  "connections": {
+    "Dimanche 18h30": {
+      "main": [
+        [
+          {
+            "node": "Rythme de la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rythme de la semaine": {
+      "main": [
+        [
+          {
+            "node": "Échéances de la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Échéances de la semaine": {
+      "main": [
+        [
+          {
+            "node": "Révisions et candidatures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Révisions et candidatures": {
+      "main": [
+        [
+          {
+            "node": "Agenda de la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda de la semaine": {
+      "main": [
+        [
+          {
+            "node": "Préparer le briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer le briefing": {
+      "main": [
+        [
+          {
+            "node": "Rédiger le briefing (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger le briefing (IA)": {
+      "main": [
+        [
+          {
+            "node": "Envoyer le briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1512-1512-1512-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-alternance",
+      "name": "alternance"
+    },
+    {
+      "id": "tag-etudes",
+      "name": "etudes"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

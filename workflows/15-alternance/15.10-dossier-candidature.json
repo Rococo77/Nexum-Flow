@@ -1,0 +1,325 @@
+{
+  "name": "15.10 – Dossier de candidature IA (lettre + entretien)",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000001",
+      "name": "Webhook Dossier candidature",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dossier-candidature",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000002",
+      "name": "Valider la demande",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst texte = String(b.offre_texte || '').trim();\nconst url = String(b.offre_url || '').trim();\nconst urlOk = /^https?:\\/\\//.test(url);\nif (texte.length < 80 && !urlOk) throw new Error('offre_texte (80 caractères minimum) ou offre_url requis');\nreturn {\n  texte: texte.substring(0, 6000),\n  url: urlOk ? url.substring(0, 1000) : '',\n  entreprise: String(b.entreprise || '').substring(0, 255),\n  poste: String(b.poste || '').substring(0, 255),\n  a_texte: texte.length >= 80\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000003",
+      "name": "Texte fourni ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        710,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-0003",
+              "leftValue": "={{ $json.a_texte }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000004",
+      "name": "Lire la page de l’offre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        420
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000005",
+      "name": "Préparer l’offre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1170,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const v = $('Valider la demande').item.json;\nlet texte = v.texte;\nif (!v.a_texte) {\n  const html = String($input.item.json.data || '');\n  texte = html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim().substring(0, 6000);\n  if (texte.length < 80) throw new Error(\"Impossible de lire l'offre depuis l'URL : colle son texte dans offre_texte\");\n}\nreturn { texte, entreprise: v.entreprise, poste: v.poste, url: v.url };"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000006",
+      "name": "Rédiger la lettre (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1400,
+        300
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Tu écris des lettres de motivation pour des candidatures en alternance, en français, 250 à 300 mots, ton sincère et professionnel, sans formules creuses ni clichés. Structure : une accroche liée à l'entreprise ou au poste ; ce que le candidat apporte (deux exemples concrets tirés de son profil) ; ce qu'il veut apprendre ; le rythme d'alternance et la disponibilité ; formule de politesse. Utilise UNIQUEMENT les éléments du profil fourni : si une information manque, écris [À COMPLÉTER]. Pas de markdown."
+            },
+            {
+              "role": "user",
+              "content": "=Formation : {{ $env.FORMATION_INTITULE || 'étudiant en alternance' }}\nProfil du candidat :\n{{ $env.PROFIL_CANDIDAT || '[PROFIL NON RENSEIGNÉ – utilise des champs [À COMPLÉTER]]' }}\n\nEntreprise : {{ $json.entreprise || '[À COMPLÉTER]' }}\nPoste : {{ $json.poste || '[À COMPLÉTER]' }}\n\nOffre :\n{{ $json.texte }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.5,
+          "maxTokens": 1000
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000007",
+      "name": "Préparer l’entretien (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1630,
+        300
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Tu prépares un candidat à un entretien d'alternance. En HTML léger (h3, ul, li, p), donne : 8 questions probables (techniques, motivation, mises en situation), chacune avec une piste de réponse appuyée sur le profil du candidat ; 3 questions pertinentes à poser au recruteur ; les points de vigilance du poste. Appuie-toi uniquement sur l'offre et le profil fournis."
+            },
+            {
+              "role": "user",
+              "content": "=Profil du candidat :\n{{ $env.PROFIL_CANDIDAT || '(non renseigné)' }}\n\nPoste : {{ $('Préparer l’offre').item.json.poste || 'non précisé' }}\nOffre :\n{{ $('Préparer l’offre').item.json.texte }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.4,
+          "maxTokens": 1800
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000008",
+      "name": "Envoyer le dossier",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        300
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "=✉️ Dossier de candidature – {{ $('Préparer l’offre').item.json.entreprise || $('Préparer l’offre').item.json.poste || 'nouvelle offre' }}",
+        "emailType": "html",
+        "message": "=<html><body><h2>✉️ Lettre de motivation (brouillon)</h2><div style=\"white-space:pre-wrap\">{{ $('Rédiger la lettre (IA)').item.json.message.content }}</div><h2>🎤 Préparation d'entretien</h2>{{ $json.message.content }}</body></html>"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1510-1510-1510-000000000009",
+      "name": "Réponse dossier",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2090,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, lettre: $('Rédiger la lettre (IA)').item.json.message.content }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Dossier candidature": {
+      "main": [
+        [
+          {
+            "node": "Valider la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider la demande": {
+      "main": [
+        [
+          {
+            "node": "Texte fourni ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texte fourni ?": {
+      "main": [
+        [
+          {
+            "node": "Préparer l’offre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lire la page de l’offre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la page de l’offre": {
+      "main": [
+        [
+          {
+            "node": "Préparer l’offre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer l’offre": {
+      "main": [
+        [
+          {
+            "node": "Rédiger la lettre (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger la lettre (IA)": {
+      "main": [
+        [
+          {
+            "node": "Préparer l’entretien (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer l’entretien (IA)": {
+      "main": [
+        [
+          {
+            "node": "Envoyer le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer le dossier": {
+      "main": [
+        [
+          {
+            "node": "Réponse dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1510-1510-1510-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-alternance",
+      "name": "alternance"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

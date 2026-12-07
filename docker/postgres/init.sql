@@ -631,6 +631,135 @@ DROP TRIGGER IF EXISTS trigger_watchlist_updated_at ON watchlist_perso;
 CREATE TRIGGER trigger_watchlist_updated_at BEFORE UPDATE ON watchlist_perso FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ============================================================
+-- 15 – Alternance & vie étudiante
+-- ============================================================
+
+-- Périodes entreprise / école / vacances (15.1, 15.12)
+CREATE TABLE IF NOT EXISTS periodes_alternance (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    type VARCHAR(20) NOT NULL,
+    date_debut DATE NOT NULL,
+    date_fin DATE NOT NULL,
+    libelle VARCHAR(255),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Journal de bord des missions en entreprise (15.1, 15.2, 15.3)
+CREATE TABLE IF NOT EXISTS missions_alternance (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    date DATE DEFAULT CURRENT_DATE,
+    mission VARCHAR(255) NOT NULL,
+    description TEXT,
+    heures DECIMAL(4,1) DEFAULT 0,
+    competences TEXT,
+    type VARCHAR(30),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Rendus, examens, oraux (15.4, 15.12)
+CREATE TABLE IF NOT EXISTS echeances_etudes (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    matiere VARCHAR(255),
+    titre VARCHAR(255) NOT NULL,
+    type VARCHAR(30) DEFAULT 'rendu',
+    date_echeance DATE NOT NULL,
+    coefficient DECIMAL(4,1) DEFAULT 1,
+    fait BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Plans de révision générés (15.5)
+CREATE TABLE IF NOT EXISTS plans_revision (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    matiere VARCHAR(255),
+    date_examen DATE,
+    plan TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Fiches de révision et flashcards (15.6, 15.7, 15.14)
+CREATE TABLE IF NOT EXISTS fiches_revision (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    matiere VARCHAR(255),
+    titre VARCHAR(255),
+    fiche TEXT,
+    source VARCHAR(30) DEFAULT 'texte',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS flashcards (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    fiche_id UUID REFERENCES fiches_revision(id) ON DELETE CASCADE,
+    matiere VARCHAR(255),
+    question TEXT NOT NULL,
+    reponse TEXT NOT NULL,
+    boite INTEGER DEFAULT 1,
+    prochaine_revision DATE DEFAULT CURRENT_DATE,
+    nb_revisions INTEGER DEFAULT 0,
+    nb_difficiles INTEGER DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Notes et moyennes (15.8)
+CREATE TABLE IF NOT EXISTS notes_etudes (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    matiere VARCHAR(255) NOT NULL,
+    intitule VARCHAR(255),
+    note DECIMAL(5,2) NOT NULL,
+    sur DECIMAL(5,2) DEFAULT 20,
+    coefficient DECIMAL(4,1) DEFAULT 1,
+    date DATE DEFAULT CURRENT_DATE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Candidatures alternance / stage / emploi (15.9, 15.12)
+CREATE TABLE IF NOT EXISTS candidatures_alternance (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    entreprise VARCHAR(255) NOT NULL,
+    poste VARCHAR(255),
+    url VARCHAR(1000),
+    contact_email VARCHAR(255),
+    statut VARCHAR(30) DEFAULT 'envoyee',
+    date_candidature DATE DEFAULT CURRENT_DATE,
+    nb_relances INTEGER DEFAULT 0,
+    derniere_relance DATE,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Offres déjà vues par la veille RSS (15.11)
+CREATE TABLE IF NOT EXISTS offres_alternance_vues (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    source VARCHAR(100) NOT NULL,
+    external_id VARCHAR(500) NOT NULL,
+    titre VARCHAR(500),
+    url VARCHAR(1000),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (source, external_id)
+);
+
+-- Frais partagés : colocation, voyages (15.13)
+CREATE TABLE IF NOT EXISTS frais_partages (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    groupe VARCHAR(100) NOT NULL DEFAULT 'coloc',
+    payeur VARCHAR(100) NOT NULL,
+    montant DECIMAL(10,2) NOT NULL,
+    description VARCHAR(255),
+    participants TEXT NOT NULL,
+    date DATE DEFAULT CURRENT_DATE,
+    regle BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_missions_alternance_date ON missions_alternance(date);
+CREATE INDEX IF NOT EXISTS idx_echeances_etudes_date ON echeances_etudes(date_echeance) WHERE fait = FALSE;
+CREATE INDEX IF NOT EXISTS idx_flashcards_revision ON flashcards(prochaine_revision) WHERE boite <= 5;
+CREATE INDEX IF NOT EXISTS idx_notes_etudes_matiere ON notes_etudes(matiere);
+CREATE INDEX IF NOT EXISTS idx_candidatures_alternance_statut ON candidatures_alternance(statut);
+CREATE INDEX IF NOT EXISTS idx_frais_partages_ouverts ON frais_partages(groupe) WHERE regle = FALSE;
+
+-- ============================================================
 -- Migrations (bases déjà initialisées) — ce fichier est rejouable :
 --   docker exec -i nexum-postgres psql -U $POSTGRES_USER -d $POSTGRES_DB < docker/postgres/init.sql
 -- ============================================================

@@ -20,8 +20,9 @@ Bibliothèque de workflows n8n réutilisables pour agences de développement et 
 | 12 – Ops | Gestion d'erreurs, Healthcheck, Purge RGPD, Sauvegarde workflows | P1 |
 | 13 – Freelance | Briefing pré-RDV, Time-tracking, URSSAF, Portfolio, E-réputation | perso/pro |
 | 14 – Verticaux | Artisans, Restaurant, Avis Google, Immobilier, Association | packs clients |
+| 15 – Alternance & vie étudiante | Journal de bord, Point tuteur, Compétences, Échéances, Plan de révision, Fiches & flashcards, Répétition espacée, Notes, Candidatures, Dossier IA, Veille d'offres, Briefing de semaine, Frais partagés, Cours audio | perso |
 
-**Total : 65 workflows prêts à importer**
+**Total : 79 workflows prêts à importer**
 
 > Le module **09 – Écoles post-bac** est un pack vertical pour l'enseignement supérieur (universités, écoles d'ingénieurs/commerce, BTS) : il couvre le cycle complet candidature → admission → vie scolaire → stage.
 >
@@ -93,13 +94,21 @@ Dans n8n → Settings → Credentials, créez :
 | Credential | Workflows concernés |
 |------------|---------------------|
 | PostgreSQL | Tous |
-| Gmail OAuth2 | 1.1, 2.1, 4.1, 5.1, 5.2, 6.1, 8.1 |
-| Google Calendar OAuth2 | 3.2, 3.3 |
+| Gmail OAuth2 | 1.1, 2.1, 4.1, 5.1, 5.2, 6.1, 8.1, 10.x, 13.x, 14.x, 15.1–15.13 (emails et brouillons) |
+| Google Calendar OAuth2 | 3.2, 3.3, 13.1, 15.12 |
 | Google Drive OAuth2 | 3.1 |
-| Mistral AI (credential type "OpenAI", Base URL `https://api.mistral.ai/v1`) | 1.2, 2.2, 2.3, 4.3, 5.1, 5.3, 6.2, 6.3, 7.1, 7.2, 8.1, 8.2, 9.1, 9.3–9.6 |
-| OpenAI API (Whisper) | 5.2 |
+| Mistral AI (credential type "OpenAI", Base URL `https://api.mistral.ai/v1`) | 1.2, 2.2, 2.3, 4.3, 5.1, 5.3, 6.2, 6.3, 7.1, 7.2, 8.1, 8.2, 9.1, 9.3–9.6, et tous les nœuds IA des modules 10 à 15 |
+| OpenAI API (Whisper) | 5.2, 15.14 |
 | Discord Bot API (token du bot + Guild ID) | Tous (notifications) |
 | HTTP Basic Auth (WordPress, mot de passe d'application) | 6.2 |
+
+### 5. Mettre à jour une base déjà initialisée
+
+`docker/postgres/init.sql` n'est exécuté automatiquement qu'à la création du volume PostgreSQL. Il est **rejouable** (`CREATE … IF NOT EXISTS`, `ALTER … ADD COLUMN IF NOT EXISTS`, `DROP TRIGGER IF EXISTS`) : après une mise à jour du dépôt, appliquez-le sur la base existante sans rien perdre :
+
+```bash
+docker exec -i nexum-postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" < docker/postgres/init.sql
+```
 
 ---
 
@@ -493,6 +502,76 @@ Enregistre les visites, puis relance automatiquement l'acheteur à J+3 sans reto
 
 **Déclencheurs :** Webhook POST `/don` + Schedule le 1er du mois 9h
 
+### 15 – Alternance & vie étudiante
+
+Automatisations pour un étudiant en alternance : journal de bord pour le livret d'apprentissage, organisation des études, révisions, recherche d'alternance, vie en colocation. Tout part vers `EMAIL_PERSO` ; **rien n'est jamais envoyé automatiquement à un tiers** (tuteur, recruteurs) : l'IA prépare des **brouillons Gmail** que vous relisez et envoyez.
+
+Variables à renseigner : `TUTEUR_EMAIL`, `FORMATION_INTITULE`, `REFERENTIEL_COMPETENCES`, `PROFIL_CANDIDAT`, `OFFRES_RSS_URLS`, `OFFRES_MOTS_CLES`, `SEUIL_MOYENNE` (voir `.env.example`, une valeur par ligne). Le texte que vous envoyez à ces workflows (missions, cours, profil) est traité par l'API Mistral.
+
+> ⚠️ Comme tous les webhooks du catalogue, ceux-ci ne sont **pas authentifiés** : ne les exposez pas sans protection (basic auth Traefik, en-tête secret, VPN).
+
+#### Alternance en entreprise
+
+| Workflow | Rôle | Déclencheurs |
+|---|---|---|
+| **15.1 Journal de bord** | Enregistre une mission (l'IA tague les compétences du référentiel), déclare les périodes entreprise/école/vacances, rappelle le soir si rien n'a été noté un jour d'entreprise (chaque jour ouvré tant qu'aucune période n'est déclarée) | `POST /mission-alternance`, `POST /periode-alternance`, jours ouvrés 17h45 |
+| **15.2 Point hebdo au tuteur** | Rédige le point de la semaine à partir du journal et le dépose en **brouillon Gmail** adressé au tuteur | vendredi 16h30 |
+| **15.3 Bilan de compétences** | Bilan mensuel pour le livret : compétences mobilisées, lacunes par rapport au référentiel, paragraphe réutilisable | le 1er du mois 9h |
+
+#### Études
+
+| Workflow | Rôle | Déclencheurs |
+|---|---|---|
+| **15.4 Rendus & examens** | Enregistre les échéances, rappelle à J-14, J-7, J-3, J-1 et J, arrêt des rappels une fois « fait » | `POST /echeance-etudes`, `POST /echeance-fait`, quotidien 8h |
+| **15.5 Plan de révision** | Planning jour par jour avant un examen (répétition espacée, annales en fin de parcours) ; les dates sont calculées par le workflow, l'IA ne fait que remplir les thèmes | `POST /plan-revision` |
+| **15.6 Fiches & flashcards** | Fiche de synthèse + flashcards générées depuis le texte d'un cours | `POST /fiche-revision` |
+| **15.7 Flashcards du jour** | Envoie les cartes dues (jusqu'à 8) en 5 passages espacés de 1, 3, 7 puis 14 jours, puis les retire ; une carte difficile repart du début | quotidien 12h30, `POST /flashcard-difficile` |
+| **15.8 Notes & moyennes** | Moyennes pondérées (par matière et générale, notes ramenées sur 20) ; sous `SEUIL_MOYENNE`, alerte avec la note à obtenir au prochain contrôle | `POST /note` |
+| **15.14 Cours audio** | Enregistrement → transcription Whisper → fiche et flashcards (appelle 15.6, qui doit être actif) | `POST /cours-audio` |
+
+#### Recherche d'alternance / stage
+
+| Workflow | Rôle | Déclencheurs |
+|---|---|---|
+| **15.9 Suivi des candidatures** | Enregistre les candidatures, suit leur statut, prépare des **brouillons de relance** (à 7 jours, puis tous les 10 jours, 2 relances maximum) | `POST /candidature-alternance`, `POST /candidature-statut`, jours ouvrés 9h15 |
+| **15.10 Dossier de candidature** | Lettre de motivation + préparation d'entretien à partir d'une offre (texte collé ou URL) et de `PROFIL_CANDIDAT` ; les informations manquantes sont marquées `[À COMPLÉTER]` | `POST /dossier-candidature` |
+| **15.11 Veille d'offres** | Lit vos flux RSS/Atom d'offres (`OFFRES_RSS_URLS`), filtre par mots-clés, ne garde que les nouveautés et classe les plus pertinentes selon votre profil. *Aucune API d'offres publique n'a été vérifiée : vous fournissez les flux* | jours ouvrés 8h |
+
+#### Organisation & vie quotidienne
+
+| Workflow | Rôle | Déclencheurs |
+|---|---|---|
+| **15.12 Briefing de la semaine** | Rythme école/entreprise, échéances (retards inclus), agenda Google Calendar, cartes à revoir, candidatures en attente (l'agenda est optionnel : le briefing part même si Google Calendar échoue) | dimanche 18h30 |
+| **15.13 Frais partagés** | Colocation, voyages : enregistre les dépenses, calcule **qui doit quoi** avec un minimum de virements (arrondis au centime, sans centime perdu), bilan mensuel et consultation à la demande | `POST /frais-partages`, `POST /frais-solde`, `POST /frais-regles`, le 1er du mois 9h |
+
+**Exemples d'appels** (`H=https://n8n.votre-domaine.fr/webhook`) :
+
+```bash
+# Déclarer le rythme (une période par appel)
+curl -X POST $H/periode-alternance -H 'Content-Type: application/json' \
+  -d '{"type":"entreprise","date_debut":"2026-12-07","date_fin":"2026-12-18"}'
+# Noter une mission du jour
+curl -X POST $H/mission-alternance -H 'Content-Type: application/json' \
+  -d '{"mission":"Migration de l'\''API","description":"Passage en REST, tests","heures":7}'
+# Un rendu, une note, un plan de révision
+curl -X POST $H/echeance-etudes -H 'Content-Type: application/json' \
+  -d '{"matiere":"Maths","titre":"DM n°3","type":"rendu","date_echeance":"2026-12-19","coefficient":2}'
+curl -X POST $H/note -H 'Content-Type: application/json' -d '{"matiere":"Maths","intitule":"DS1","note":12.5,"coefficient":2}'
+curl -X POST $H/plan-revision -H 'Content-Type: application/json' \
+  -d '{"matiere":"Réseaux","date_examen":"2027-01-15","themes":"TCP, Routage, DNS","heures_par_jour":2}'
+# Fiche et flashcards depuis un cours (texte) ou un enregistrement audio
+curl -X POST $H/fiche-revision -H 'Content-Type: application/json' -d '{"matiere":"Réseaux","contenu":"…texte du cours…"}'
+curl -X POST "$H/cours-audio?matiere=Réseaux" -F data=@cours.m4a      # Whisper : 25 Mo maximum
+# Candidature, puis dossier IA sur une offre
+curl -X POST $H/candidature-alternance -H 'Content-Type: application/json' \
+  -d '{"entreprise":"ACME","poste":"Alternant dev","contact_email":"rh@acme.fr"}'
+curl -X POST $H/dossier-candidature -H 'Content-Type: application/json' -d '{"offre_url":"https://…","entreprise":"ACME"}'
+# Frais partagés
+curl -X POST $H/frais-partages -H 'Content-Type: application/json' \
+  -d '{"payeur":"Alice","montant":84.5,"description":"Courses","participants":"Alice,Bob,Chloé"}'
+curl -X POST $H/frais-solde -H 'Content-Type: application/json' -d '{}'
+```
+
 ---
 
 ## Variables d'environnement requises
@@ -537,7 +616,8 @@ Nexum-Flow/
 │   ├── 11-pilotage/            # 4 workflows
 │   ├── 12-ops/                 # 4 workflows
 │   ├── 13-freelance/           # 5 workflows
-│   └── 14-verticaux/           # 5 workflows (65 total)
+│   ├── 14-verticaux/           # 5 workflows
+│   └── 15-alternance/          # 14 workflows (79 total)
 └── scripts/
     ├── setup.sh                # Démarrage complet
     └── import-workflows.sh     # Import dans n8n

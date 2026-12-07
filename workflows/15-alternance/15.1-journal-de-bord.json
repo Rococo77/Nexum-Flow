@@ -1,0 +1,451 @@
+{
+  "name": "15.1 – Journal de bord alternance",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000001",
+      "name": "Webhook Mission",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        150
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mission-alternance",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000002",
+      "name": "Valider la mission",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        150
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst mission = String(b.mission || '').trim().substring(0, 255);\nif (!mission) throw new Error('mission requise');\nconst iso = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(b.date || '')) ? String(b.date) : $now.toFormat('yyyy-MM-dd');\nconst h = Number(b.heures);\nreturn {\n  mission,\n  description: String(b.description || '').trim().substring(0, 2000),\n  heures: !isNaN(h) && h >= 0 ? Math.min(h, 12) : 0,\n  date: iso\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000003",
+      "name": "Tagger les compétences (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        710,
+        150
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mistral-large-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=Tu analyses une mission réalisée par un apprenti en entreprise pour alimenter son livret d'apprentissage.\nFormation : {{ $env.FORMATION_INTITULE || 'non précisée' }}\nRéférentiel de compétences visées :\n{{ $env.REFERENTIEL_COMPETENCES || '(non fourni : utilise des intitulés de compétences professionnelles standards du métier)' }}\n\nRetourne UNIQUEMENT un JSON valide avec les clés : competences (tableau de 3 à 5 intitulés de compétences réellement mobilisées, en reprenant les intitulés du référentiel quand ils correspondent), type (technique, relationnel, organisation ou autre), apprentissage (ce que la mission a permis d'apprendre, une phrase). N'invente rien qui ne soit pas dans la description."
+            },
+            {
+              "role": "user",
+              "content": "=Mission : {{ $json.mission }}\nDétail : {{ $json.description || '(non précisé)' }}\nDurée : {{ $json.heures }} h"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.2,
+          "maxTokens": 500
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000004",
+      "name": "Assembler la mission",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        150
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const base = $('Valider la mission').item.json;\nconst content = $input.item.json.message.content;\nlet ia = {};\ntry { ia = JSON.parse(content.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ia = {}; }\nconst types = ['technique', 'relationnel', 'organisation', 'autre'];\nconst competences = (Array.isArray(ia.competences) ? ia.competences : [])\n  .map((c) => String(c).trim()).filter(Boolean).slice(0, 5);\nreturn {\n  ...base,\n  competences: competences.join(' | '),\n  type: types.includes(ia.type) ? ia.type : 'autre',\n  apprentissage: String(ia.apprentissage || '').substring(0, 300)\n};"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000005",
+      "name": "Enregistrer la mission",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1170,
+        150
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "missions_alternance"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "mission": "={{ $json.mission }}",
+            "description": "={{ $json.description }}",
+            "heures": "={{ $json.heures }}",
+            "competences": "={{ $json.competences }}",
+            "type": "={{ $json.type }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000006",
+      "name": "Réponse mission",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        150
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, mission: $('Assembler la mission').item.json.mission, competences: $('Assembler la mission').item.json.competences, type: $('Assembler la mission').item.json.type }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000007",
+      "name": "Jours ouvrés 17h45",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        400
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "45 17 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000008",
+      "name": "Journée en entreprise ?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (SELECT COUNT(*) FROM periodes_alternance WHERE type = 'entreprise'\n          AND CURRENT_DATE BETWEEN date_debut AND date_fin)::int AS en_entreprise,\n       (SELECT COUNT(*) FROM missions_alternance WHERE date = CURRENT_DATE)::int AS saisies_du_jour,\n       (SELECT COUNT(*) FROM periodes_alternance)::int AS nb_periodes",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000009",
+      "name": "Rappel nécessaire ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        710,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-0009",
+              "leftValue": "={{ ($json.en_entreprise > 0 || $json.nb_periodes === 0) && $json.saisies_du_jour === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000010",
+      "name": "Rappel journal",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        940,
+        330
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "📝 Journal de bord : qu'as-tu fait aujourd'hui ?",
+        "emailType": "html",
+        "message": "<html><body><p>Tu n'as rien noté aujourd'hui. Trente secondes maintenant, c'est une semaine de rapport et un livret d'apprentissage qui s'écrit tout seul.</p><p>Envoie une requête <code>POST /webhook/mission-alternance</code> avec <code>{\"mission\": \"…\", \"description\": \"…\", \"heures\": 7}</code>.</p></body></html>"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000011",
+      "name": "Webhook Période",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        650
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "periode-alternance",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000012",
+      "name": "Valider la période",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        650
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst types = ['entreprise', 'ecole', 'vacances'];\nif (!types.includes(b.type)) throw new Error('type invalide (entreprise | ecole | vacances)');\nconst re = /^\\d{4}-\\d{2}-\\d{2}$/;\nif (!re.test(String(b.date_debut || '')) || !re.test(String(b.date_fin || ''))) throw new Error('date_debut et date_fin requises (YYYY-MM-DD)');\nif (b.date_fin < b.date_debut) throw new Error('date_fin doit être postérieure ou égale à date_debut');\nreturn { type: b.type, date_debut: b.date_debut, date_fin: b.date_fin, libelle: String(b.libelle || '').trim().substring(0, 255) };"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000013",
+      "name": "Enregistrer la période",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        710,
+        650
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "periodes_alternance"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "type": "={{ $json.type }}",
+            "date_debut": "={{ $json.date_debut }}",
+            "date_fin": "={{ $json.date_fin }}",
+            "libelle": "={{ $json.libelle }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1501-1501-1501-000000000014",
+      "name": "Réponse période",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        940,
+        650
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, type: $('Valider la période').item.json.type, date_debut: $('Valider la période').item.json.date_debut, date_fin: $('Valider la période').item.json.date_fin }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Mission": {
+      "main": [
+        [
+          {
+            "node": "Valider la mission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider la mission": {
+      "main": [
+        [
+          {
+            "node": "Tagger les compétences (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tagger les compétences (IA)": {
+      "main": [
+        [
+          {
+            "node": "Assembler la mission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assembler la mission": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la mission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer la mission": {
+      "main": [
+        [
+          {
+            "node": "Réponse mission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jours ouvrés 17h45": {
+      "main": [
+        [
+          {
+            "node": "Journée en entreprise ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journée en entreprise ?": {
+      "main": [
+        [
+          {
+            "node": "Rappel nécessaire ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rappel nécessaire ?": {
+      "main": [
+        [
+          {
+            "node": "Rappel journal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Webhook Période": {
+      "main": [
+        [
+          {
+            "node": "Valider la période",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider la période": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la période",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer la période": {
+      "main": [
+        [
+          {
+            "node": "Réponse période",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1501-1501-1501-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-alternance",
+      "name": "alternance"
+    },
+    {
+      "id": "tag-ia",
+      "name": "ia"
+    }
+  ]
+}

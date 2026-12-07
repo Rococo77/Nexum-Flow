@@ -1,0 +1,271 @@
+{
+  "name": "15.8 – Notes & moyennes pondérées (alerte sous le seuil)",
+  "nodes": [
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000001",
+      "name": "Webhook Note",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "note",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000002",
+      "name": "Valider la note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $input.item.json.body || $input.item.json;\nconst matiere = String(b.matiere || '').trim().substring(0, 255);\nif (!matiere) throw new Error('matiere requise');\nconst sur = b.sur == null || b.sur === '' ? 20 : Number(b.sur);\nconst note = Number(b.note);\nif (isNaN(sur) || sur <= 0) throw new Error('sur invalide');\nif (isNaN(note) || note < 0 || note > sur) throw new Error(`note invalide (entre 0 et ${sur})`);\nconst coef = b.coefficient == null || b.coefficient === '' ? 1 : Number(b.coefficient);\nif (isNaN(coef) || coef <= 0) throw new Error('coefficient invalide');\nreturn { matiere, intitule: String(b.intitule || '').trim().substring(0, 255), note, sur, coefficient: Math.min(coef, 20) };"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000003",
+      "name": "Enregistrer la note",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        710,
+        300
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notes_etudes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "matiere": "={{ $json.matiere }}",
+            "intitule": "={{ $json.intitule }}",
+            "note": "={{ $json.note }}",
+            "sur": "={{ $json.sur }}",
+            "coefficient": "={{ $json.coefficient }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000004",
+      "name": "Calculer les moyennes",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH n AS (\n  SELECT matiere, note / sur * 20 AS n20, coefficient FROM notes_etudes\n), mat AS (\n  SELECT COUNT(*)::int AS nb, SUM(n20 * coefficient)::float AS somme_ponderee,\n         SUM(coefficient)::float AS somme_coef\n  FROM n WHERE matiere = $1\n)\nSELECT ROUND((SELECT SUM(n20 * coefficient) / SUM(coefficient) FROM n)::numeric, 2)::float AS moyenne_generale,\n       ROUND((mat.somme_ponderee / NULLIF(mat.somme_coef, 0))::numeric, 2)::float AS moyenne_matiere,\n       mat.nb AS nb_notes_matiere, mat.somme_ponderee, mat.somme_coef\nFROM mat",
+        "options": {
+          "queryReplacement": "={{ [$('Valider la note').item.json.matiere] }}"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000005",
+      "name": "Préparer la réponse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1170,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const m = $input.item.json;\nconst base = $('Valider la note').item.json;\nconst seuil = Number($env.SEUIL_MOYENNE || 10);\nconst moy = m.moyenne_matiere;\nconst alerte = moy != null && moy < seuil;\nlet necessaire = null;\nif (alerte && m.somme_coef != null) {\n  // note à obtenir au prochain contrôle (coefficient 1, sur 20) pour revenir au seuil\n  necessaire = Math.round((seuil * (m.somme_coef + 1) - m.somme_ponderee) * 100) / 100;\n}\nconst atteignable = necessaire != null && necessaire <= 20;\nlet html = '';\nif (alerte) {\n  html = `<h2>⚠️ ${base.matiere} : ${moy}/20</h2>` +\n    `<p>Ta moyenne dans cette matière est passée sous ${seuil}/20 (moyenne générale : ${m.moyenne_generale}/20).</p>` +\n    (atteignable\n      ? `<p>Pour revenir à ${seuil}/20, il te faudrait au moins <strong>${Math.max(necessaire, 0)}/20</strong> au prochain contrôle (coefficient 1).</p>`\n      : `<p>Un seul contrôle de coefficient 1 ne suffira pas à remonter à ${seuil}/20 : vise plusieurs évaluations ou parles-en à ton enseignant.</p>`);\n}\nreturn { matiere: base.matiere, moyenne_matiere: moy, moyenne_generale: m.moyenne_generale,\n         nb_notes_matiere: m.nb_notes_matiere, seuil, alerte, note_necessaire: necessaire, atteignable, html };"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000006",
+      "name": "Moyenne sous le seuil ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-0006",
+              "leftValue": "={{ $json.alerte }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000007",
+      "name": "Alerte moyenne",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1630,
+        220
+      ],
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $env.EMAIL_PERSO }}",
+        "subject": "=⚠️ Moyenne en {{ $json.matiere }} : {{ $json.moyenne_matiere }}/20",
+        "emailType": "html",
+        "message": "=<html><body>{{ $json.html }}</body></html>"
+      }
+    },
+    {
+      "id": "e1e2e3e4-1508-1508-1508-000000000008",
+      "name": "Réponse note",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, matiere: $('Préparer la réponse').item.json.matiere, moyenne_matiere: $('Préparer la réponse').item.json.moyenne_matiere, moyenne_generale: $('Préparer la réponse').item.json.moyenne_generale, alerte: $('Préparer la réponse').item.json.alerte, note_necessaire: $('Préparer la réponse').item.json.note_necessaire }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Note": {
+      "main": [
+        [
+          {
+            "node": "Valider la note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider la note": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer la note": {
+      "main": [
+        [
+          {
+            "node": "Calculer les moyennes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer les moyennes": {
+      "main": [
+        [
+          {
+            "node": "Préparer la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la réponse": {
+      "main": [
+        [
+          {
+            "node": "Moyenne sous le seuil ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Moyenne sous le seuil ?": {
+      "main": [
+        [
+          {
+            "node": "Alerte moyenne",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Réponse note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerte moyenne": {
+      "main": [
+        [
+          {
+            "node": "Réponse note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e1e2e3e4-1508-1508-1508-000000000099",
+  "meta": {
+    "instanceId": "nexum-flow"
+  },
+  "tags": [
+    {
+      "id": "tag-etudes",
+      "name": "etudes"
+    }
+  ]
+}
